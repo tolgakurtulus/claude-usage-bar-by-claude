@@ -1,0 +1,8 @@
+{
+  "description": "Claude Code plan limitlerinizi (5 saatlik oturum ve haftalık) /usage yazmadan durum çubuğunda görün. Resmi değildir; Anthropic ile bağlantılı değildir.",
+  "command.refresh": "Kullanımı şimdi yenile",
+  "config.configDir": "Girişi kullanılacak Claude Code ayar klasörü (`CLAUDE_CONFIG_DIR`). Boş bırakılırsa sırasıyla `claudeCode.environmentVariables`, `CLAUDE_CONFIG_DIR` ortam değişkeni ve `~/.claude` kullanılır.",
+  "config.refreshIntervalSeconds": "Kaç saniyede bir yenileneceği (en az 60).",
+  "config.warningThreshold": "Bu yüzdede gösterge sarıya döner.",
+  "config.errorThreshold": "Bu yüzdede gösterge kırmızıya döner."
+}

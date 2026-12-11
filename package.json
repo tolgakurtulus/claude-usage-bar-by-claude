@@ -1,0 +1,102 @@
+{
+  "name": "claude-usage-gauge-bar",
+  "displayName": "Claude Usage Gauge Bar",
+  "description": "%description%",
+  "version": "0.1.0",
+  "publisher": "tolgakurtulus",
+  "icon": "images/icon.png",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.90.0",
+    "node": ">=20"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "claude",
+    "claude code",
+    "usage",
+    "rate limit",
+    "status bar"
+  ],
+  "main": "./src/extension.js",
+  "l10n": "./l10n",
+  "extensionKind": [
+    "ui"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "claudeUsageGauge.refresh",
+        "title": "%command.refresh%",
+        "category": "Claude Usage Gauge Bar"
+      }
+    ],
+    "configuration": {
+      "title": "Claude Usage Gauge Bar",
+      "properties": {
+        "claudeUsageGauge.configDir": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "markdownDescription": "%config.configDir%"
+        },
+        "claudeUsageGauge.refreshIntervalSeconds": {
+          "type": "number",
+          "default": 180,
+          "minimum": 60,
+          "scope": "application",
+          "description": "%config.refreshIntervalSeconds%"
+        },
+        "claudeUsageGauge.warningThreshold": {
+          "type": "number",
+          "default": 70,
+          "minimum": 0,
+          "maximum": 100,
+          "description": "%config.warningThreshold%"
+        },
+        "claudeUsageGauge.errorThreshold": {
+          "type": "number",
+          "default": 90,
+          "minimum": 0,
+          "maximum": 100,
+          "description": "%config.errorThreshold%"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/extension.js && node --check src/core.js",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^4.1.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tolgakurtulus/claude-usage-gauge-bar.git"
+  },
+  "author": {
+    "name": "Tolga Kurtuluş",
+    "url": "https://tolgakurtulus.github.io/Portfolio/"
+  },
+  "homepage": "https://tolgakurtulus.github.io/claude-usage-gauge-bar/",
+  "bugs": {
+    "url": "https://github.com/tolgakurtulus/claude-usage-gauge-bar/issues"
+  },
+  "sponsor": {
+    "url": "https://buymeacoffee.com/tolgakurtus"
+  }
+}

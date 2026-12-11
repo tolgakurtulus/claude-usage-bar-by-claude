@@ -1,0 +1,8 @@
+{
+  "description": "See your Claude Code plan limits (5-hour session and weekly) in the status bar instead of typing /usage. Unofficial; not affiliated with Anthropic.",
+  "command.refresh": "Refresh usage now",
+  "config.configDir": "Claude Code config folder (`CLAUDE_CONFIG_DIR`) whose login to use. Leave empty to follow `claudeCode.environmentVariables`, then the `CLAUDE_CONFIG_DIR` environment variable, then `~/.claude`.",
+  "config.refreshIntervalSeconds": "How often to refresh, in seconds (minimum 60).",
+  "config.warningThreshold": "Turn the status bar item yellow at this percentage.",
+  "config.errorThreshold": "Turn the status bar item red at this percentage."
+}

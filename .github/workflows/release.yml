@@ -1,0 +1,69 @@
+name: Release
+
+# Push a tag like v0.1.0 (the extension's version) and this publishes everything:
+# VS Code Marketplace through trusted publishing (no token), Open VSX, and a GitHub release.
+# Each step skips a version that is already published, so re-running a tag is safe.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: release # only tags matching v* may deploy to it (repo settings)
+    timeout-minutes: 15
+    permissions:
+      contents: write # GitHub release
+      id-token: write # trusted publishing (Marketplace)
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: The tag must match the extension version
+        run: |
+          v=$(node -p "require('./package.json').version")
+          if [ "v$v" != "$GITHUB_REF_NAME" ]; then echo "::error::Tag is $GITHUB_REF_NAME but the extension is $v"; exit 1; fi
+      - run: npm run check
+      - run: npm test
+
+      - name: Build the .vsix
+        run: npm run package
+
+      - name: VS Code Marketplace (trusted publishing)
+        run: npx vsce publish --oidc --no-dependencies --skip-duplicate --packagePath ./*.vsix
+
+      - name: Open VSX (Cursor, VSCodium)
+        run: npx -y ovsx@1.4.0 publish --skip-duplicate --packagePath ./*.vsix
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+
+      - name: GitHub release with the .vsix
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then echo "Release exists, skipping"; exit 0; fi
+          v="${GITHUB_REF_NAME#v}"
+          awk -v h="## $v" '$0 == h { p = 1; next } /^## / { p = 0 } p' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          {
+            echo '![Claude Usage Gauge Bar demo](https://raw.githubusercontent.com/tolgakurtulus/claude-usage-gauge-bar/main/docs/demo/demo.gif)'
+            echo
+            cat "$RUNNER_TEMP/notes.md"
+            echo
+            echo '## Install'
+            echo
+            echo '- VS Code: [Marketplace](https://marketplace.visualstudio.com/items?itemName=tolgakurtulus.claude-usage-gauge-bar), or the attached `.vsix`'
+            echo '- Cursor / VSCodium: [Open VSX](https://open-vsx.org/extension/tolgakurtulus/claude-usage-gauge-bar)'
+          } > "$RUNNER_TEMP/body.md"
+          gh release create "$GITHUB_REF_NAME" ./*.vsix --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/body.md" --verify-tag

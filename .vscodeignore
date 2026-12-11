@@ -1,0 +1,13 @@
+**
+!src/core.js
+!src/extension.js
+!l10n/bundle.l10n.tr.json
+!package.json
+!package.nls.json
+!package.nls.tr.json
+!README.md
+!CHANGELOG.md
+!SECURITY.md
+!LICENSE
+!NOTICE
+!images/icon.png
