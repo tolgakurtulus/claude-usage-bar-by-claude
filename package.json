@@ -1,6 +1,6 @@
 {
-  "name": "claude-usage-gauge-bar",
-  "displayName": "Claude Usage Gauge Bar",
+  "name": "claude-usage-bar-by-claude",
+  "displayName": "Claude Usage Bar by Claude",
   "description": "%description%",
   "version": "0.1.0",
   "publisher": "tolgakurtulus",
@@ -38,35 +38,35 @@
   "contributes": {
     "commands": [
       {
-        "command": "claudeUsageGauge.refresh",
+        "command": "claudeUsageBar.refresh",
         "title": "%command.refresh%",
-        "category": "Claude Usage Gauge Bar"
+        "category": "Claude Usage Bar by Claude"
       }
     ],
     "configuration": {
-      "title": "Claude Usage Gauge Bar",
+      "title": "Claude Usage Bar by Claude",
       "properties": {
-        "claudeUsageGauge.configDir": {
+        "claudeUsageBar.configDir": {
           "type": "string",
           "default": "",
           "scope": "application",
           "markdownDescription": "%config.configDir%"
         },
-        "claudeUsageGauge.refreshIntervalSeconds": {
+        "claudeUsageBar.refreshIntervalSeconds": {
           "type": "number",
           "default": 180,
           "minimum": 60,
           "scope": "application",
           "description": "%config.refreshIntervalSeconds%"
         },
-        "claudeUsageGauge.warningThreshold": {
+        "claudeUsageBar.warningThreshold": {
           "type": "number",
           "default": 70,
           "minimum": 0,
           "maximum": 100,
           "description": "%config.warningThreshold%"
         },
-        "claudeUsageGauge.errorThreshold": {
+        "claudeUsageBar.errorThreshold": {
           "type": "number",
           "default": 90,
           "minimum": 0,
@@ -86,15 +86,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/tolgakurtulus/claude-usage-gauge-bar.git"
+    "url": "https://github.com/tolgakurtulus/claude-usage-bar-by-claude.git"
   },
   "author": {
     "name": "Tolga Kurtuluş",
     "url": "https://tolgakurtulus.github.io/Portfolio/"
   },
-  "homepage": "https://tolgakurtulus.github.io/claude-usage-gauge-bar/",
+  "homepage": "https://tolgakurtulus.github.io/claude-usage-bar-by-claude/",
   "bugs": {
-    "url": "https://github.com/tolgakurtulus/claude-usage-gauge-bar/issues"
+    "url": "https://github.com/tolgakurtulus/claude-usage-bar-by-claude/issues"
   },
   "sponsor": {
     "url": "https://buymeacoffee.com/tolgakurtus"

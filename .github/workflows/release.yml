@@ -57,13 +57,13 @@ jobs:
           v="${GITHUB_REF_NAME#v}"
           awk -v h="## $v" '$0 == h { p = 1; next } /^## / { p = 0 } p' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           {
-            echo '![Claude Usage Gauge Bar demo](https://raw.githubusercontent.com/tolgakurtulus/claude-usage-gauge-bar/main/docs/demo/demo.gif)'
+            echo '![Claude Usage Bar by Claude demo](https://raw.githubusercontent.com/tolgakurtulus/claude-usage-bar-by-claude/main/docs/demo/demo.gif)'
             echo
             cat "$RUNNER_TEMP/notes.md"
             echo
             echo '## Install'
             echo
-            echo '- VS Code: [Marketplace](https://marketplace.visualstudio.com/items?itemName=tolgakurtulus.claude-usage-gauge-bar), or the attached `.vsix`'
-            echo '- Cursor / VSCodium: [Open VSX](https://open-vsx.org/extension/tolgakurtulus/claude-usage-gauge-bar)'
+            echo '- VS Code: [Marketplace](https://marketplace.visualstudio.com/items?itemName=tolgakurtulus.claude-usage-bar-by-claude), or the attached `.vsix`'
+            echo '- Cursor / VSCodium: [Open VSX](https://open-vsx.org/extension/tolgakurtulus/claude-usage-bar-by-claude)'
           } > "$RUNNER_TEMP/body.md"
           gh release create "$GITHUB_REF_NAME" ./*.vsix --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/body.md" --verify-tag

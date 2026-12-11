@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Claude Usage Gauge Bar — your Claude Code limits in the VS Code status bar</title>
+<title>Claude Usage Bar by Claude — your Claude Code limits in the VS Code status bar</title>
 <meta name="description" content="A free, open-source VS Code extension that shows your Claude Code plan limits (5-hour session and weekly) in the status bar, without typing /usage. Works in VS Code, Cursor and VSCodium. Unofficial.">
 <link rel="icon" href="assets/icon.png">
-<link rel="canonical" href="https://tolgakurtulus.github.io/claude-usage-gauge-bar/">
+<link rel="canonical" href="https://tolgakurtulus.github.io/claude-usage-bar-by-claude/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Claude Usage Gauge Bar">
+<meta property="og:title" content="Claude Usage Bar by Claude">
 <meta property="og:description" content="Your Claude Code limits, always in sight: 5-hour and weekly usage in the VS Code status bar. Free and open source.">
-<meta property="og:url" content="https://tolgakurtulus.github.io/claude-usage-gauge-bar/">
-<meta property="og:image" content="https://tolgakurtulus.github.io/claude-usage-gauge-bar/assets/og.png">
+<meta property="og:url" content="https://tolgakurtulus.github.io/claude-usage-bar-by-claude/">
+<meta property="og:image" content="https://tolgakurtulus.github.io/claude-usage-bar-by-claude/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
   :root{--t:#cc785c;--tl:#e8896a;--cream:#f0eee6;--bg:#120d0b;--card:#1c1613;--line:#33271f;--muted:#b9a79d;--mono:"SF Mono",Menlo,Consolas,monospace;
@@ -69,20 +69,20 @@
 <body>
 <div class="wrap">
   <header>
-    <a class="brand" href="#"><img src="assets/icon.png" alt="">Claude Usage Gauge Bar</a>
-    <nav><a href="#features">Features</a><a href="#install">Install</a><a href="#security">Security</a><a href="#faq">FAQ</a><a href="https://github.com/tolgakurtulus/claude-usage-gauge-bar">GitHub</a></nav>
+    <a class="brand" href="#"><img src="assets/icon.png" alt="">Claude Usage Bar by Claude</a>
+    <nav><a href="#features">Features</a><a href="#install">Install</a><a href="#security">Security</a><a href="#faq">FAQ</a><a href="https://github.com/tolgakurtulus/claude-usage-bar-by-claude">GitHub</a></nav>
   </header>
 
   <div class="hero">
     <h1>Your Claude Code limits, <em>always in sight</em></h1>
     <p class="lead">A VS Code extension that shows your 5-hour session and weekly Claude Code limits in the status bar. You don't have to type <code>/usage</code>, and a long session won't catch you by surprise.</p>
     <div class="cta">
-      <a class="btn p" href="https://marketplace.visualstudio.com/items?itemName=tolgakurtulus.claude-usage-gauge-bar">Install from the Marketplace</a>
-      <a class="btn s" href="https://open-vsx.org/extension/tolgakurtulus/claude-usage-gauge-bar">Open VSX (Cursor, VSCodium)</a>
-      <a class="btn s" href="https://github.com/tolgakurtulus/claude-usage-gauge-bar">View on GitHub</a>
+      <a class="btn p" href="https://marketplace.visualstudio.com/items?itemName=tolgakurtulus.claude-usage-bar-by-claude">Install from the Marketplace</a>
+      <a class="btn s" href="https://open-vsx.org/extension/tolgakurtulus/claude-usage-bar-by-claude">Open VSX (Cursor, VSCodium)</a>
+      <a class="btn s" href="https://github.com/tolgakurtulus/claude-usage-bar-by-claude">View on GitHub</a>
     </div>
     <div class="meta">Free and open source (Apache-2.0) · macOS, Linux and Windows · VS Code, Cursor, VSCodium</div>
-    <div class="demo"><video autoplay loop muted playsinline preload="auto" poster="assets/poster.jpg"><source src="demo/demo.mp4" type="video/mp4"><img src="demo/demo.gif" alt="Animated demo of the usage gauge in the VS Code status bar"></video></div>
+    <div class="demo"><video autoplay loop muted playsinline preload="auto" poster="assets/poster.jpg"><source src="demo/demo.mp4" type="video/mp4"><img src="demo/demo.gif" alt="Animated demo of the usage bar in the VS Code status bar"></video></div>
     <p class="cap">Illustrative recreation of the interface. The numbers are made up.</p>
   </div>
 
@@ -104,7 +104,7 @@
     <h2>Install in a minute</h2>
     <p class="sub">You need Claude Code signed in with a Claude subscription (Pro, Max, Team or Enterprise).</p>
     <div class="steps">
-      <div class="step"><div><h3>Install the extension</h3><p>Search <strong>Claude Usage Gauge Bar</strong> in the VS Code Extensions view, or open the quick-open box (<code>Cmd/Ctrl+P</code>) and run:</p><div class="code">ext install tolgakurtulus.claude-usage-gauge-bar</div><p style="margin-top:10px">In <strong>Cursor</strong> or <strong>VSCodium</strong>, search the same name in the Extensions view; it comes from <a href="https://open-vsx.org/extension/tolgakurtulus/claude-usage-gauge-bar">Open VSX</a>.</p></div></div>
+      <div class="step"><div><h3>Install the extension</h3><p>Search <strong>Claude Usage Bar by Claude</strong> in the VS Code Extensions view, or open the quick-open box (<code>Cmd/Ctrl+P</code>) and run:</p><div class="code">ext install tolgakurtulus.claude-usage-bar-by-claude</div><p style="margin-top:10px">In <strong>Cursor</strong> or <strong>VSCodium</strong>, search the same name in the Extensions view; it comes from <a href="https://open-vsx.org/extension/tolgakurtulus/claude-usage-bar-by-claude">Open VSX</a>.</p></div></div>
       <div class="step"><div><h3>Make sure Claude Code is signed in</h3><p>If you haven't signed in yet, run <code>/login</code> in Claude Code with your Claude subscription. Logins with an API key, Bedrock or Vertex have no plan limits to show.</p></div></div>
       <div class="step"><div><h3>Look at the status bar</h3><p>Your limits appear at the bottom right. Hover for the details, click to refresh. On macOS, the system may ask once whether the extension may read Claude Code's Keychain entry.</p></div></div>
     </div>
@@ -112,7 +112,7 @@
 
   <section id="security">
     <h2>What it touches, exactly</h2>
-    <p class="sub">To read your usage it needs your Claude Code login. Here is everything it does with it. The full policy is in <a href="https://github.com/tolgakurtulus/claude-usage-gauge-bar/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+    <p class="sub">To read your usage it needs your Claude Code login. Here is everything it does with it. The full policy is in <a href="https://github.com/tolgakurtulus/claude-usage-bar-by-claude/blob/main/SECURITY.md">SECURITY.md</a>.</p>
     <div class="flow">
       <div class="card"><h3><b>1.</b> Reads one secret</h3><p>On each refresh it reads Claude Code's stored login, read-only. On macOS that is the Keychain entry <code>Claude Code-credentials</code>; on Linux and Windows it is <code>.credentials.json</code>. Only the access token and its expiry are used.</p></div>
       <div class="card"><h3><b>2.</b> Sends it to one place</h3><p>The token goes only to <code>api.anthropic.com/api/oauth/usage</code> over HTTPS, the endpoint Claude Code itself uses for <code>/usage</code>. Settings can't change the host or the path.</p></div>
@@ -123,9 +123,9 @@
   <section id="prompt">
     <h2>Or let Claude Code install it for you</h2>
     <p class="sub">Paste this prompt into Claude Code. It has to ask before it installs anything. Read it first: it is plain text.</p>
-    <div class="promptbox"><button class="copy" id="copy" type="button">Copy prompt</button><pre id="promptText">Install the VS Code extension &quot;Claude Usage Gauge Bar&quot; for me. It shows my Claude Code plan limits in the status bar.
-- Extension id: tolgakurtulus.claude-usage-gauge-bar
-- Source: https://github.com/tolgakurtulus/claude-usage-gauge-bar
+    <div class="promptbox"><button class="copy" id="copy" type="button">Copy prompt</button><pre id="promptText">Install the VS Code extension &quot;Claude Usage Bar by Claude&quot; for me. It shows my Claude Code plan limits in the status bar.
+- Extension id: tolgakurtulus.claude-usage-bar-by-claude
+- Source: https://github.com/tolgakurtulus/claude-usage-bar-by-claude
 
 Ground rules:
 - Never read, print, copy or edit credential files or the keychain (for example ~/.claude/.credentials.json, ~/.claude.json, anything named *credentials*, *token* or *secret*).
@@ -134,16 +134,16 @@ Ground rules:
 
 Steps:
 1. Check which editor command exists: code, code-insiders, codium or cursor (for example `command -v code`). If none is found, tell me to run &quot;Shell Command: Install &#x27;code&#x27; command in PATH&quot; from the Command Palette, then stop.
-2. Ask me to confirm, then install: `code --install-extension tolgakurtulus.claude-usage-gauge-bar` (use the editor command you found).
-3. Tell me: the gauge appears at the bottom right of the status bar. It needs Claude Code signed in with a Claude subscription (Pro, Max, Team or Enterprise). On macOS I may be asked once to allow access to the &quot;Claude Code-credentials&quot; Keychain entry. If it shows &quot;Claude: ?&quot;, hovering over it explains why.</pre></div>
+2. Ask me to confirm, then install: `code --install-extension tolgakurtulus.claude-usage-bar-by-claude` (use the editor command you found).
+3. Tell me: the usage bar appears at the bottom right of the status bar. It needs Claude Code signed in with a Claude subscription (Pro, Max, Team or Enterprise). On macOS I may be asked once to allow access to the &quot;Claude Code-credentials&quot; Keychain entry. If it shows &quot;Claude: ?&quot;, hovering over it explains why.</pre></div>
   </section>
 
   <section id="faq">
     <h2>Questions</h2>
-    <details><summary>Is this an official Anthropic tool?</summary><p>No. Claude Usage Gauge Bar is an independent open-source project. It is not affiliated with, endorsed by, or sponsored by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC.</p></details>
+    <details><summary>Is this an official Anthropic tool?</summary><p>No. Claude Usage Bar by Claude is an independent open-source project. It is not affiliated with, endorsed by, or sponsored by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC.</p></details>
     <details><summary>Does it touch my login?</summary><p>It reads it, and nothing more. On each refresh it reads Claude Code's access token and sends it only to Anthropic's usage endpoint. It never writes, logs, caches or refreshes it. If the token has expired it waits for Claude Code to refresh it, so it can't sign you out. See <a href="#security">What it touches</a>.</p></details>
     <details><summary>Which plans does it work with?</summary><p>Claude subscriptions: Pro, Max, Team and Enterprise. Logins with an API key, Bedrock or Vertex have no plan limits, so there is nothing to show.</p></details>
-    <details><summary>The status bar says "Claude: ?". What now?</summary><p>Hover over it to see the reason. Usually Claude Code isn't signed in, or its token has expired: send any message in Claude Code and the gauge recovers on the next refresh. The usage endpoint isn't a documented public API, so a Claude Code update may change it. If you see "unexpected response", please <a href="https://github.com/tolgakurtulus/claude-usage-gauge-bar/issues">open an issue</a>.</p></details>
+    <details><summary>The status bar says "Claude: ?". What now?</summary><p>Hover over it to see the reason. Usually Claude Code isn't signed in, or its token has expired: send any message in Claude Code and the usage bar recovers on the next refresh. The usage endpoint isn't a documented public API, so a Claude Code update may change it. If you see "unexpected response", please <a href="https://github.com/tolgakurtulus/claude-usage-bar-by-claude/issues">open an issue</a>.</p></details>
     <details><summary>Which editors and systems does it support?</summary><p>VS Code, Cursor and VSCodium on macOS, Linux and Windows. It always runs on your own machine and reads the Claude Code login stored there.</p></details>
     <details><summary>Is it free?</summary><p>Yes, free and open source under the Apache-2.0 license. If it saves you time you can optionally <a href="https://buymeacoffee.com/tolgakurtus">buy me a coffee</a>.</p></details>
   </section>
@@ -151,9 +151,9 @@ Steps:
 
 <footer>
   <div class="wrap">
-    <div class="links"><a href="https://github.com/tolgakurtulus/claude-usage-gauge-bar">GitHub</a><a href="https://github.com/tolgakurtulus/claude-usage-gauge-bar/issues">Report an issue</a><a href="https://marketplace.visualstudio.com/items?itemName=tolgakurtulus.claude-usage-gauge-bar">Marketplace</a><a href="https://open-vsx.org/extension/tolgakurtulus/claude-usage-gauge-bar">Open VSX</a><a href="https://buymeacoffee.com/tolgakurtus">Buy me a coffee</a></div>
+    <div class="links"><a href="https://github.com/tolgakurtulus/claude-usage-bar-by-claude">GitHub</a><a href="https://github.com/tolgakurtulus/claude-usage-bar-by-claude/issues">Report an issue</a><a href="https://marketplace.visualstudio.com/items?itemName=tolgakurtulus.claude-usage-bar-by-claude">Marketplace</a><a href="https://open-vsx.org/extension/tolgakurtulus/claude-usage-bar-by-claude">Open VSX</a><a href="https://buymeacoffee.com/tolgakurtus">Buy me a coffee</a></div>
     <p>Created and maintained by <a href="https://tolgakurtulus.github.io/Portfolio/">Tolga Kurtuluş</a>. Also by me: <a href="https://tolgakurtulus.github.io/multiseat-for-claude-code/">Multiseat for Claude Code</a>.</p>
-    <p class="note">Claude Usage Gauge Bar is unofficial and not affiliated with, endorsed by, or sponsored by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC.</p>
+    <p class="note">Claude Usage Bar by Claude is unofficial and not affiliated with, endorsed by, or sponsored by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC.</p>
   </div>
 </footer>
 

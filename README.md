@@ -1,10 +1,10 @@
-# Claude Usage Gauge Bar
+# Claude Usage Bar by Claude
 
 See your Claude Code plan limits in the VS Code status bar, without typing `/usage`.
 
-[Website](https://tolgakurtulus.github.io/claude-usage-gauge-bar/) · [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=tolgakurtulus.claude-usage-gauge-bar) · [Open VSX (Cursor, VSCodium)](https://open-vsx.org/extension/tolgakurtulus/claude-usage-gauge-bar) · [Report an issue](https://github.com/tolgakurtulus/claude-usage-gauge-bar/issues)
+[Website](https://tolgakurtulus.github.io/claude-usage-bar-by-claude/) · [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=tolgakurtulus.claude-usage-bar-by-claude) · [Open VSX (Cursor, VSCodium)](https://open-vsx.org/extension/tolgakurtulus/claude-usage-bar-by-claude) · [Report an issue](https://github.com/tolgakurtulus/claude-usage-bar-by-claude/issues)
 
-![Claude Usage Gauge Bar demo: the 5-hour and weekly limits in the VS Code status bar, the hover with every limit and its reset time, yellow and red warnings, and the gauge following an account switch](https://raw.githubusercontent.com/tolgakurtulus/claude-usage-gauge-bar/main/docs/demo/demo.gif)
+![Claude Usage Bar by Claude demo: the 5-hour and weekly limits in the VS Code status bar, the hover with every limit and its reset time, yellow and red warnings, and the bar following an account switch](https://raw.githubusercontent.com/tolgakurtulus/claude-usage-bar-by-claude/main/docs/demo/demo.gif)
 
 > **Unofficial.** This project is not affiliated with, endorsed by, or sponsored by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC.
 
@@ -26,7 +26,7 @@ See your Claude Code plan limits in the VS Code status bar, without typing `/usa
 
 ## Install
 
-Search for **Claude Usage Gauge Bar** in the Extensions view (`Cmd/Ctrl+Shift+X`), or run `ext install tolgakurtulus.claude-usage-gauge-bar` from the quick-open (`Cmd/Ctrl+P`). Cursor and VSCodium install it from Open VSX.
+Search for **Claude Usage Bar by Claude** in the Extensions view (`Cmd/Ctrl+Shift+X`), or run `ext install tolgakurtulus.claude-usage-bar-by-claude` from the quick-open (`Cmd/Ctrl+P`). Cursor and VSCodium install it from Open VSX.
 
 ## How it works, and what it touches
 
@@ -43,10 +43,10 @@ The token is kept in memory for that one request and is never written, logged, c
 
 | Setting | Default | |
 |---|---|---|
-| `claudeUsageGauge.configDir` | *(empty)* | Claude config folder to use. Empty follows `claudeCode.environmentVariables`, then `CLAUDE_CONFIG_DIR`, then `~/.claude`. |
-| `claudeUsageGauge.refreshIntervalSeconds` | `180` | Refresh interval (minimum 60). |
-| `claudeUsageGauge.warningThreshold` | `70` | Yellow from this percentage. |
-| `claudeUsageGauge.errorThreshold` | `90` | Red from this percentage. |
+| `claudeUsageBar.configDir` | *(empty)* | Claude config folder to use. Empty follows `claudeCode.environmentVariables`, then `CLAUDE_CONFIG_DIR`, then `~/.claude`. |
+| `claudeUsageBar.refreshIntervalSeconds` | `180` | Refresh interval (minimum 60). |
+| `claudeUsageBar.warningThreshold` | `70` | Yellow from this percentage. |
+| `claudeUsageBar.errorThreshold` | `90` | Red from this percentage. |
 
 `configDir` and the refresh interval are read from your **user** settings only, so a workspace you open cannot redirect which login is used.
 
@@ -54,10 +54,10 @@ The token is kept in memory for that one request and is never written, logged, c
 
 Hover over `Claude: ?` to see the reason.
 
-- **Could not read the login**: sign in to Claude Code first. If you use several Claude config folders, check `claudeUsageGauge.configDir`.
+- **Could not read the login**: sign in to Claude Code first. If you use several Claude config folders, check `claudeUsageBar.configDir`.
 - **Token expired / rejected (401)**: send any message in Claude Code; it refreshes the token, and the bar recovers on the next refresh.
 - **Rate limited (429)**: the usage service limits how often a login may ask (likely shared with Claude Code's own `/usage`). The bar keeps the last values with a ⚠ icon and waits as long as the service asks (otherwise 10 minutes, then longer if it repeats). Clicking does not send a request while it waits; the hover shows the next attempt time.
-- **Unexpected response**: the endpoint has probably changed. Please [open an issue](https://github.com/tolgakurtulus/claude-usage-gauge-bar/issues).
+- **Unexpected response**: the endpoint has probably changed. Please [open an issue](https://github.com/tolgakurtulus/claude-usage-bar-by-claude/issues).
 
 ## Development
 

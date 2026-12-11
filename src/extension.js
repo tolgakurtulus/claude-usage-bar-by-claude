@@ -1,6 +1,6 @@
 'use strict';
 
-// Claude Usage Gauge Bar: shows the Claude Code plan limits (what /usage shows) in the status bar.
+// Claude Usage Bar by Claude: shows the Claude Code plan limits (what /usage shows) in the status bar.
 //
 // Security notes (see SECURITY.md):
 // - The OAuth access token is read from Claude Code's own credential store on each refresh,
@@ -58,7 +58,7 @@ function errorMessage(err) {
 }
 
 function settings() {
-  return vscode.workspace.getConfiguration('claudeUsageGauge');
+  return vscode.workspace.getConfiguration('claudeUsageBar');
 }
 
 function globalValue(section, key) {
@@ -68,7 +68,7 @@ function globalValue(section, key) {
 
 function currentConfigDir() {
   return core.resolveConfigDir({
-    setting: globalValue('claudeUsageGauge', 'configDir'),
+    setting: globalValue('claudeUsageBar', 'configDir'),
     claudeEnvVars: globalValue('claudeCode', 'environmentVariables')
   });
 }
@@ -107,7 +107,7 @@ function fetchUsage(token) {
         Authorization: `Bearer ${token}`,
         'anthropic-beta': core.OAUTH_BETA,
         Accept: 'application/json',
-        'User-Agent': 'claude-usage-gauge-bar'
+        'User-Agent': 'claude-usage-bar-by-claude'
       },
       timeout: 15000
     }, (res) => {
@@ -282,7 +282,7 @@ function renderError(entry) {
   item.backgroundColor = undefined;
   const msg = entry.error ? errorMessage(entry.error) : errorMessage({ code: 'bad-response' });
   const next = inCooldown(entry) ? t('Next attempt at {0}.', clock(entry.cooldownUntil)) : t('Click to retry.');
-  item.tooltip = `Claude Usage Gauge Bar: ${msg}\n\n${next}`;
+  item.tooltip = `Claude Usage Bar by Claude: ${msg}\n\n${next}`;
 }
 
 // --- Refresh ------------------------------------------------------------------------------
@@ -353,6 +353,28 @@ async function refresh(manual = false) {
   }
 }
 
+// The extension used to be "Claude Usage Gauge Bar" with `claudeUsageGauge.*` settings.
+// Copy the user's old values once, so renaming doesn't reset their configuration.
+const LEGACY_SECTION = 'claudeUsageGauge';
+const SETTING_KEYS = ['configDir', 'refreshIntervalSeconds', 'warningThreshold', 'errorThreshold'];
+
+async function migrateLegacySettings(context) {
+  if (context.globalState.get('legacySettingsMigrated')) return;
+  try {
+    const legacy = vscode.workspace.getConfiguration(LEGACY_SECTION);
+    for (const key of SETTING_KEYS) {
+      const old = legacy.inspect(key);
+      const current = settings().inspect(key);
+      if (old && old.globalValue !== undefined && (!current || current.globalValue === undefined)) {
+        await settings().update(key, old.globalValue, vscode.ConfigurationTarget.Global);
+      }
+    }
+    await context.globalState.update('legacySettingsMigrated', true);
+  } catch {
+    // Try again on the next start.
+  }
+}
+
 function schedule() {
   if (timer) clearInterval(timer);
   timer = setInterval(() => refresh(false), intervalMs());
@@ -360,20 +382,20 @@ function schedule() {
 
 function activate(context) {
   storageDir = context.globalStorageUri.fsPath;
-  item = vscode.window.createStatusBarItem('claudeUsageGauge.status', vscode.StatusBarAlignment.Right, 100);
-  item.name = 'Claude Usage Gauge Bar';
-  item.command = 'claudeUsageGauge.refresh';
+  item = vscode.window.createStatusBarItem('claudeUsageBar.status', vscode.StatusBarAlignment.Right, 100);
+  item.name = 'Claude Usage Bar by Claude';
+  item.command = 'claudeUsageBar.refresh';
   item.text = '$(pulse) Claude…';
   item.show();
 
   context.subscriptions.push(
     item,
-    vscode.commands.registerCommand('claudeUsageGauge.refresh', () => refresh(true)),
+    vscode.commands.registerCommand('claudeUsageBar.refresh', () => refresh(true)),
     vscode.workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration('claudeUsageGauge.refreshIntervalSeconds')) schedule();
+      if (e.affectsConfiguration('claudeUsageBar.refreshIntervalSeconds')) schedule();
       // Thresholds re-render from the stored numbers; a new config folder (e.g. a Multiseat
       // account switch via claudeCode.environmentVariables) has no stored entry and fetches.
-      if (e.affectsConfiguration('claudeUsageGauge') || e.affectsConfiguration('claudeCode.environmentVariables')) refresh(false);
+      if (e.affectsConfiguration('claudeUsageBar') || e.affectsConfiguration('claudeCode.environmentVariables')) refresh(false);
     }),
     // Cheap: reads the shared state, and only fetches if no window has done so recently.
     vscode.window.onDidChangeWindowState((state) => {
@@ -382,8 +404,10 @@ function activate(context) {
     { dispose: () => { if (timer) clearInterval(timer); if (retryTimer) clearTimeout(retryTimer); } }
   );
 
-  schedule();
-  refresh(false);
+  migrateLegacySettings(context).finally(() => {
+    schedule();
+    refresh(false);
+  });
 }
 
 function deactivate() {}

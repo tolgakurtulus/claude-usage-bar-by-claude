@@ -1,6 +1,6 @@
 # Security policy
 
-Claude Usage Gauge Bar needs your Claude Code login to ask for your usage, so it is built to touch as little as possible and to be honest about what it touches.
+Claude Usage Bar by Claude needs your Claude Code login to ask for your usage, so it is built to touch as little as possible and to be honest about what it touches.
 
 ## What it does with your credentials
 
