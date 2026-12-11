@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Usage Gauge Bar — animated demo</title>
+<style>
+  :root {
+    --terracotta: #cc785c;
+    --terracotta-light: #e8896a;
+    --cream: #f0eee6;
+    --bg: #1f1f1f;
+    --side: #181818;
+    --border: #2b2b2b;
+    --text: #cccccc;
+    --muted: #8b8b8b;
+    --accent: #0078d4;
+    --warn-bg: #7a6400;
+    --err-bg: #c72e0f;
+    --mono: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0c0b0b; overflow: hidden; }
+  #viewport { position: fixed; inset: 0; display: grid; place-items: center; }
+  #stage {
+    position: relative; width: 1280px; height: 720px; transform-origin: center center;
+    background: radial-gradient(900px 520px at 50% 18%, #3a2118 0%, #1a1210 55%, #0c0b0b 100%);
+    font-family: var(--ui); color: var(--text); overflow: hidden;
+  }
+  .abs { position: absolute; }
+  #headline { left: 0; right: 0; top: 22px; text-align: center; font-size: 30px; font-weight: 650; color: var(--cream); letter-spacing: -0.3px; }
+  #headline b { color: var(--terracotta-light); font-weight: 650; }
+  #caption { left: 0; right: 0; top: 640px; text-align: center; font-size: 27px; font-weight: 600; color: var(--cream); }
+  #dots { left: 0; right: 0; top: 690px; display: flex; gap: 10px; justify-content: center; }
+  #dots i { width: 28px; height: 5px; border-radius: 3px; background: #4a3a33; display: block; }
+  #disclaimer { right: 18px; bottom: 6px; font-size: 11px; color: #7d6a62; }
+  #lapse { z-index: 5; right: 112px; top: 91px; padding: 3px 11px; border-radius: 11px; background: #2a1d17; border: 1px solid #5a4338; color: #e8c3b5; font-size: 12.5px; font-weight: 600; opacity: 0; }
+
+  /* window */
+  #win { left: 100px; top: 86px; width: 1080px; height: 520px; border-radius: 12px; background: var(--bg); overflow: hidden;
+         box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px #3a3a3a; }
+  #titlebar { left: 0; top: 0; width: 100%; height: 32px; background: var(--side); border-bottom: 1px solid var(--border); }
+  .tl { position: absolute; top: 10px; width: 12px; height: 12px; border-radius: 50%; }
+  #titletext { position: absolute; left: 0; right: 0; top: 8px; text-align: center; font-size: 12px; color: var(--muted); }
+  #activity { left: 0; top: 33px; width: 44px; height: 463px; background: var(--side); border-right: 1px solid var(--border); }
+  .act { position: absolute; left: 12px; width: 20px; height: 20px; border-radius: 5px; border: 2px solid #6d6d6d; }
+  #editor { left: 45px; top: 33px; width: 615px; height: 463px; background: var(--bg); }
+  #tabs { left: 0; top: 0; width: 100%; height: 34px; background: var(--side); border-bottom: 1px solid var(--border); }
+  #tab { position: absolute; left: 0; top: 0; height: 34px; padding: 9px 16px; font-size: 12.5px; background: var(--bg); border-right: 1px solid var(--border); border-top: 1px solid var(--accent); color: #e6e6e6; }
+  .code { position: absolute; left: 0; font-family: var(--mono); font-size: 13.5px; line-height: 22px; white-space: pre; }
+  .ln { display: inline-block; width: 46px; text-align: right; padding-right: 18px; color: #6e7681; }
+  .k { color: #569cd6; } .s { color: #ce9178; } .f { color: #dcdcaa; } .t { color: #4ec9b0; } .p { color: #d4d4d4; } .c { color: #6a9955; } .n { color: #b5cea8; }
+
+  /* claude panel */
+  #panel { left: 661px; top: 33px; width: 419px; height: 463px; background: var(--side); border-left: 1px solid var(--border); }
+  #phead { left: 0; top: 0; width: 100%; height: 34px; border-bottom: 1px solid var(--border); }
+  #phead .title { position: absolute; left: 14px; top: 10px; font-size: 11px; letter-spacing: .8px; font-weight: 600; color: var(--muted); }
+  .msg { position: absolute; left: 14px; right: 14px; font-size: 13px; line-height: 1.45; }
+  .user { background: #2a2a2a; border: 1px solid #353535; border-radius: 8px; padding: 7px 11px; color: #e8e8e8; width: fit-content; max-width: 360px; margin-left: auto; }
+  .asst { color: #d0d0d0; padding: 0 2px; }
+  .asst code { font-family: var(--mono); font-size: 12px; background: #2a2a2a; padding: 1px 5px; border-radius: 4px; color: #e8c3b5; }
+  .tool { background: #222; border: 1px solid #333; border-radius: 6px; padding: 4px 10px; font-family: var(--mono); font-size: 11.5px; color: #a8b3bd; width: fit-content; }
+  .tool b { color: #7fc77f; font-weight: 600; } .tool u { text-decoration: none; color: var(--terracotta-light); }
+  #input { left: 12px; top: 404px; width: 395px; height: 46px; border: 1px solid #3a3a3a; border-radius: 9px; background: #1f1f1f; }
+  #typed { position: absolute; left: 12px; top: 13px; font-size: 13px; color: #e6e6e6; white-space: nowrap; }
+  #caret { display: inline-block; width: 1.5px; height: 15px; background: var(--terracotta-light); vertical-align: -3px; margin-left: 1px; }
+  #send { position: absolute; right: 8px; top: 8px; width: 30px; height: 30px; border-radius: 7px; background: var(--terracotta); display: grid; place-items: center; }
+  #dotsTyping span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #9a9a9a; margin-right: 4px; }
+
+  /* status bar */
+  #status { left: 0; top: 496px; width: 100%; height: 24px; background: var(--side); border-top: 1px solid var(--border); font-size: 12px; color: #b0b0b0; }
+  .sitem { position: absolute; top: 0; height: 23px; padding: 0 8px; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  #ms { left: 128px; border-radius: 3px; color: #3794ff; }
+  #ms b { font-weight: 600; }
+  #gauge { right: 168px; color: #d8d8d8; border-radius: 0; }
+  #gauge .gi { display: inline-flex; }
+  #gauge .gi.spin svg { transform-origin: 50% 50%; }
+  #gHalo { position: absolute; top: -1px; height: 25px; border-radius: 4px; border: 2px solid var(--terracotta-light); opacity: 0; pointer-events: none; }
+  .ico { display: inline-flex; vertical-align: -2px; }
+  .ico svg, .gi svg { display: block; }
+
+  /* hover (status bar tooltip) */
+  #hover { width: 330px; border-radius: 4px; background: #252526; border: 1px solid #454545; box-shadow: 0 6px 24px rgba(0,0,0,.55); padding: 10px 12px 8px; font-size: 13px; line-height: 1.38; color: #cccccc; opacity: 0; }
+  #hover b { color: #e8e8e8; font-weight: 600; }
+  #hover .w { margin-top: 10px; }
+  #hover .w:first-of-type { margin-top: 8px; }
+  #hover code { font-family: var(--mono); font-size: 12px; background: #3a3a3a55; padding: 0 3px; border-radius: 3px; color: #d7ba7d; letter-spacing: .5px; }
+  #hover hr { border: 0; border-top: 1px solid #454545; margin: 10px -12px 7px; }
+  #hover .foot { color: #a8a8a8; }
+
+  /* quick pick (Multiseat) */
+  #qp { left: 280px; top: 36px; width: 520px; border-radius: 8px; background: #252526; border: 1px solid #454545; box-shadow: 0 10px 40px rgba(0,0,0,.55); overflow: hidden; opacity: 0; }
+  #qpTitle { height: 30px; text-align: center; font-size: 12.5px; line-height: 30px; color: #cccccc; border-bottom: 1px solid #353535; }
+  #qpInput { margin: 8px; height: 28px; border: 1px solid #0078d4; background: #313131; border-radius: 4px; font-size: 13px; line-height: 26px; padding: 0 8px; color: #8e8e8e; }
+  .qrow { height: 48px; padding: 5px 14px; position: relative; }
+  .qrow .l { font-size: 13.5px; color: #e8e8e8; } .qrow .d { font-size: 12px; color: #8b8b8b; margin-left: 10px; }
+  .qrow .det { font-size: 12px; color: #8b8b8b; margin-top: 2px; }
+  .qrow .l .chk { color: #8bd18b; margin-right: 4px; }
+  .qrow .ico { margin-right: 5px; }
+
+  /* cursor + ripple */
+  #cursor { left: 0; top: 0; width: 22px; height: 28px; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+  #ripple { left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; border: 3px solid var(--terracotta-light); opacity: 0; pointer-events: none; }
+
+  /* end card */
+  #end { left: 0; top: 0; width: 100%; height: 100%; opacity: 0; display: grid; place-items: center; text-align: center; pointer-events: none;
+         background: radial-gradient(800px 500px at 50% 40%, #3d2419 0%, #150f0d 70%); }
+  #end img { width: 132px; height: 132px; border-radius: 30px; box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+  #end h1 { margin: 18px 0 6px; font-size: 54px; letter-spacing: -1px; color: var(--cream); font-weight: 700; }
+  #end p { margin: 0; font-size: 24px; color: #d9c7bd; }
+  #cmd { display: inline-block; margin-top: 30px; padding: 12px 22px; border-radius: 10px; background: #26201d; border: 1px solid #5a4338; font-family: var(--mono); font-size: 19px; color: var(--cream); }
+  #cmd i { color: var(--terracotta-light); font-style: normal; }
+  #endnote { margin-top: 22px; font-size: 14px; color: #8f786d; }
+</style>
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+  <div id="headline" class="abs">Your Claude Code limits, <b>always in sight</b></div>
+  <div id="lapse" class="abs">⏩ time-lapse</div>
+
+  <div id="win" class="abs">
+    <div id="titlebar" class="abs">
+      <div class="tl" style="left:14px;background:#ff5f57"></div>
+      <div class="tl" style="left:34px;background:#febc2e"></div>
+      <div class="tl" style="left:54px;background:#28c840"></div>
+      <div id="titletext">billing-app — Visual Studio Code</div>
+    </div>
+    <div id="activity" class="abs">
+      <div class="act" style="top:14px"></div><div class="act" style="top:52px"></div><div class="act" style="top:90px"></div>
+      <div class="act" style="top:128px"></div><div class="act" style="top:166px"></div>
+    </div>
+
+    <div id="editor" class="abs">
+      <div id="tabs" class="abs"><div id="tab">totals.js</div></div>
+      <div class="code" style="top:48px"><span class="ln">1</span><span class="c">// Sum of invoice lines, with tax</span>
+<span class="ln">2</span><span class="k">export function</span> <span class="f">invoiceTotal</span><span class="p">(lines, taxRate) {</span>
+<span class="ln">3</span><span class="p">  </span><span class="k">const</span> <span class="p">net = lines.</span><span class="f">reduce</span><span class="p">(</span>
+<span class="ln">4</span><span class="p">    (sum, l) =&gt; sum + l.qty * l.price,</span>
+<span class="ln">5</span><span class="p">    </span><span class="n">0</span>
+<span class="ln">6</span><span class="p">  );</span>
+<span class="ln">7</span><span class="p">  </span><span class="k">const</span> <span class="p">tax = </span><span class="t">Math</span><span class="p">.</span><span class="f">round</span><span class="p">(net * taxRate * </span><span class="n">100</span><span class="p">) / </span><span class="n">100</span><span class="p">;</span>
+<span class="ln">8</span><span class="p">  </span><span class="k">return</span> <span class="p">{ net, tax, total: net + tax };</span>
+<span class="ln">9</span><span class="p">}</span></div>
+    </div>
+
+    <div id="panel" class="abs">
+      <div id="phead" class="abs"><div class="title">CLAUDE CODE</div></div>
+
+      <div class="msg" style="top:56px"><div class="user">Split invoices.js into smaller modules</div></div>
+      <div class="msg asst" style="top:98px">Done. Parsing, totals and export now live in <code>src/invoices/</code>.</div>
+      <div class="msg" style="top:146px"><div class="tool"><u>✎</u> Edited 4 files</div></div>
+      <div class="msg" style="top:180px"><div class="tool"><b>✓</b> Tests passed · 18</div></div>
+
+      <div class="msg" id="m2" style="top:236px;opacity:0"><div class="user">Now add tests for invoiceTotal()</div></div>
+      <div class="msg asst" id="m3" style="top:278px;opacity:0"><span id="dotsTyping"><span></span><span></span><span></span></span><span id="m3text" style="display:none">Added <code>totals.test.js</code> with 6 cases.</span></div>
+      <div class="msg" id="m4" style="top:314px;opacity:0"><div class="tool"><u>✎</u> Edited src/invoices/totals.test.js</div></div>
+      <div class="msg" id="m5" style="top:348px;opacity:0"><div class="tool"><b>✓</b> Tests passed · 24</div></div>
+
+      <div id="input" class="abs"><div id="typed"></div><div id="send"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div></div>
+    </div>
+
+    <div id="status" class="abs">
+      <div class="sitem" style="left:2px">⎇ main</div>
+      <div class="sitem" style="left:62px">⊗ 0 &nbsp;⚠ 0</div>
+      <div class="sitem" id="ms"><span class="ico" id="msIcon"></span><b id="msName">work</b></div>
+      <div id="gHalo"></div>
+      <div class="sitem" id="gauge"><span class="gi" id="gIcon"></span><span id="gText"></span></div>
+      <div class="sitem" style="right:90px">Ln 9, Col 2</div>
+      <div class="sitem" style="right:8px">JavaScript</div>
+    </div>
+
+    <div id="hover" class="abs">
+      <b>Claude usage limits</b>
+      <div id="hoverRows"></div>
+      <hr>
+      <div class="foot" id="hoverFoot"></div>
+    </div>
+
+    <div id="qp" class="abs">
+      <div id="qpTitle">Switch Claude Code account</div>
+      <div id="qpInput">Select an account (you stay signed in to all of them)</div>
+      <div class="qrow" id="rowWork"><div class="l"><span class="chk">✓</span><span class="ico" data-i="briefcase"></span>work<span class="d">sessions: shared</span></div><div class="det">~/.claude-work</div></div>
+      <div class="qrow" id="rowPersonal"><div class="l"><span class="chk" style="display:none">✓</span><span class="ico" data-i="home"></span>personal<span class="d">sessions: shared</span></div><div class="det">~/.claude-personal</div></div>
+    </div>
+  </div>
+
+  <div id="caption" class="abs"></div>
+  <div id="dots" class="abs"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="disclaimer" class="abs">Illustrative recreation · Unofficial, not affiliated with Anthropic</div>
+
+  <div id="end" class="abs">
+    <div>
+      <img src="../assets/icon.png" alt="">
+      <h1>Claude Usage Gauge Bar</h1>
+      <p>Your Claude Code limits, right in the status bar.</p>
+      <div id="cmd"><i>ext install</i> tolgakurtulus.claude-usage-gauge-bar</div>
+      <div id="endnote">Open source · Apache-2.0 · github.com/tolgakurtulus/claude-usage-gauge-bar</div>
+    </div>
+  </div>
+
+  <svg id="cursor" class="abs" viewBox="0 0 22 28"><path d="M2 1 L2 22 L7.5 17.5 L11 26 L14.5 24.5 L11 16.5 L18.5 16 Z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  <div id="ripple" class="abs"></div>
+</div>
+</div>
+
+<script>
+const T = 30000;
+const $ = (id) => document.getElementById(id);
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const win = (t, a, b, f = 300) => (t >= a && t < b ? Math.min(seg(t, a, a + f), 1 - seg(t, b - f, b)) : 0);
+
+// codicon-like glyphs (drawn with currentColor)
+const ICON = {
+  pulse: '<path d="M2 12h4l3-7 4 14 3-7h6"/>',
+  sync: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>',
+  briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>',
+  home: '<path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5"/>',
+};
+const svg = (k, size = 14) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+document.querySelectorAll("[data-i]").forEach((el) => (el.innerHTML = svg(el.dataset.i)));
+const LOOK = { work: { icon: "briefcase", color: "#3794ff" }, personal: { icon: "home", color: "#89d185" } };
+
+// What the usage endpoint "returns" at each refresh (illustrative numbers, no real data).
+// Same rules as src/extension.js: text shows 5h and 7d, the background follows the highest window
+// (yellow from 70%, red from 90%), the tooltip lists every window with a 10-cell meter.
+const SNAP = [
+  { at: -1,    five: 42, week: 18, sonnet: 11, updated: "02:16 PM", fiveReset: "in 2 h 14 min", weekReset: "in 3 d 18 h" },
+  { at: 9800,  five: 58, week: 20, sonnet: 13, updated: "02:49 PM", fiveReset: "in 1 h 41 min", weekReset: "in 3 d 18 h" },
+  { at: 11500, five: 74, week: 22, sonnet: 16, updated: "03:16 PM", fiveReset: "in 1 h 14 min", weekReset: "in 3 d 17 h" },
+  { at: 13200, five: 91, week: 23, sonnet: 18, updated: "03:40 PM", fiveReset: "in 50 min",     weekReset: "in 3 d 17 h" },
+  { at: 15400, five: 91, week: 23, sonnet: 18, updated: "03:43 PM", fiveReset: "in 47 min",     weekReset: "in 3 d 17 h" },
+  { at: 20300, five: 12, week: 35, sonnet: 20, updated: "03:44 PM", fiveReset: "in 4 h 31 min", weekReset: "in 5 d 2 h" },
+];
+const SPIN = 500; // how long the spinner shows while a refresh is in flight
+const meter = (p) => { const f = Math.round(p / 10); return "█".repeat(f) + "░".repeat(10 - f); };
+const level = (s) => { const m = Math.max(s.five, s.week, s.sonnet); return m >= 90 ? "error" : m >= 70 ? "warning" : "normal"; };
+
+function snapAt(t) {
+  let cur = SNAP[0], spinning = false;
+  for (const s of SNAP) {
+    if (s.at < 0) continue;
+    if (t >= s.at && t < s.at + SPIN) spinning = true;
+    if (t >= s.at + SPIN) cur = s;
+  }
+  return { s: cur, spinning };
+}
+
+let lastHover = "";
+function setHover(s) {
+  const key = s.updated + s.five;
+  if (key === lastHover) return;
+  lastHover = key;
+  const row = (label, p, reset) => `<div class="w"><b>${label}</b>: ${p}% used<br><code>${meter(p)}</code><br>Resets ${reset}</div>`;
+  $("hoverRows").innerHTML =
+    row("Current session (5 hours)", s.five, `Fri, Dec 11, 04:30 PM (${s.fiveReset})`) +
+    row("Weekly (all models)", s.week, `Tue, Dec 15, 09:00 AM (${s.weekReset})`) +
+    row("Weekly (Sonnet)", s.sonnet, `Tue, Dec 15, 09:00 AM (${s.weekReset})`);
+  $("hoverFoot").textContent = `Updated ${s.updated} · Click to refresh`;
+}
+
+// positions in stage coordinates, measured from the layout once
+function centerOf(el) {
+  const st = $("stage").getBoundingClientRect(), r = el.getBoundingClientRect(), k = st.width / 1280;
+  return [(r.left + r.width / 2 - st.left) / k, (r.top + r.height / 2 - st.top) / k];
+}
+
+let PATH, G, MS, ROWP;
+const CLICKS = [15400, 18700, 20200];
+const CAPS = [
+  [300, 3000, "Your 5-hour and weekly limits, always in the status bar"],
+  [3000, 8000, "Hover for every limit and its exact reset time"],
+  [8000, 11400, "It refreshes on its own while you work"],
+  [11400, 14600, "Yellow at 70%, red at 90%, both configurable"],
+  [14600, 18000, "Click to refresh any time"],
+  [18000, 24000, "Switch accounts with Multiseat and it follows"],
+];
+const TYPED = "Now add tests for invoiceTotal()";
+
+function cursorAt(t) {
+  for (let i = 0; i < PATH.length - 1; i++) {
+    const [t0, x0, y0] = PATH[i], [t1, x1, y1] = PATH[i + 1];
+    if (t >= t0 && t < t1) { const k = ease(seg(t, t0, t1)); return [lerp(x0, x1, k), lerp(y0, y1, k)]; }
+  }
+  const l = PATH[PATH.length - 1]; return [l[1], l[2]];
+}
+
+function layout() {
+  // render a representative state so the gauge has its real width, then measure
+  $("gText").textContent = "5h 42% · 7d 18%";
+  $("gIcon").innerHTML = svg("pulse");
+  G = centerOf($("gauge")); MS = centerOf($("ms"));
+  $("qp").style.opacity = 0; ROWP = centerOf($("rowPersonal"));
+  const gx = G[0] - 8, gy = G[1] - 2;
+  PATH = [
+    [0, 1010, 430], [1200, 1000, 440], [2900, gx - 30, gy - 60], [3600, gx, gy], [7700, gx, gy + 1],
+    [8300, 1000, 470],
+    [14600, 1000, 470], [15300, gx, gy], [17700, gx + 1, gy],
+    [18500, MS[0] + 6, MS[1] - 2], [19000, MS[0] + 7, MS[1] - 1],
+    [19800, ROWP[0] - 60, ROWP[1]], [20500, ROWP[0] - 59, ROWP[1] + 1],
+    [21600, gx, gy - 40], [30000, gx, gy - 40],
+  ];
+  // the gauge item starts drawn so the halo can sit around it
+  const gEl = $("gauge"), h = $("gHalo");
+  h.style.left = (gEl.offsetLeft - 2) + "px"; h.style.width = (gEl.offsetWidth + 4) + "px";
+}
+
+function render(tt) {
+  const t = ((tt % T) + T) % T;
+  $("stage").style.opacity = String(Math.min(seg(t, 0, 450), 1 - seg(t, T - 450, T)));
+
+  // captions + dots
+  let cap = "", capA = 0, step = -1;
+  CAPS.forEach(([a, b, text], i) => {
+    const k = Math.min(seg(t, a, a + 350), 1 - seg(t, b - 350, b));
+    if (k > 0 && t >= a && t < b) { cap = text; capA = k; step = i; }
+  });
+  $("caption").textContent = cap; $("caption").style.opacity = capA; $("caption").style.transform = `translateY(${(1 - capA) * 8}px)`;
+  [...$("dots").children].forEach((d, i) => { d.style.background = i === step ? "#e8896a" : "#4a3a33"; d.style.width = i === step ? "44px" : "28px"; });
+  $("lapse").style.opacity = win(t, 8600, 14200, 400);
+
+  // gauge item
+  const { s, spinning } = snapAt(t);
+  $("gText").textContent = `${s.five === null ? "" : `5h ${s.five}%`} · 7d ${s.week}%`;
+  const gi = $("gIcon");
+  const want = spinning ? "sync" : "pulse";
+  if (gi.dataset.k !== want) { gi.innerHTML = svg(want); gi.dataset.k = want; }
+  if (spinning) gi.firstChild.style.transform = `rotate(${(t / 2.2) % 360}deg)`;
+  const lvl = level(s);
+  $("gauge").style.background = lvl === "error" ? "var(--err-bg)" : lvl === "warning" ? "var(--warn-bg)" : "transparent";
+  $("gauge").style.color = lvl === "normal" ? "#d8d8d8" : "#ffffff";
+  const [cx, cy] = cursorAt(t);
+  const overGauge = Math.abs(cx - G[0]) < 70 && Math.abs(cy - G[1]) < 14;
+  if (lvl === "normal" && overGauge) $("gauge").style.background = "#3a3a3a";
+  const gEl = $("gauge"), h = $("gHalo");
+  h.style.left = (gEl.offsetLeft - 2) + "px"; h.style.width = (gEl.offsetWidth + 4) + "px";
+  h.style.opacity = t < 2900 ? Math.abs(Math.sin(t / 260)) * seg(t, 500, 900) * (1 - seg(t, 2400, 2900))
+                  : t >= 20800 && t < 23200 ? Math.abs(Math.sin((t - 20800) / 260)) * (1 - seg(t, 22600, 23200)) : 0;
+
+  // hover tooltip, anchored above the item and kept inside the window
+  const hv = Math.max(win(t, 3900, 7800, 220), win(t, 16100, 17800, 220));
+  setHover(s);
+  const hover = $("hover");
+  hover.style.opacity = hv;
+  if (hv > 0) {
+    const winLeft = 100, winTop = 86;
+    const left = Math.min(1080 - hover.offsetWidth - 8, gEl.offsetLeft + gEl.offsetWidth / 2 - hover.offsetWidth / 2);
+    hover.style.left = left + "px";
+    hover.style.top = (496 - hover.offsetHeight - 6) + "px";
+  }
+
+  // Multiseat account item + picker
+  const name = t >= 20200 && t < 29500 ? "personal" : "work";
+  const look = LOOK[name];
+  if ($("msIcon").dataset.k !== look.icon) { $("msName").textContent = name; $("msIcon").innerHTML = svg(look.icon); $("msIcon").dataset.k = look.icon; }
+  $("ms").style.color = look.color;
+  const overMs = Math.abs(cx - MS[0]) < 40 && Math.abs(cy - MS[1]) < 14 && t > 18300 && t < 18900;
+  $("ms").style.background = overMs ? "#3a3a3a" : "transparent";
+  const qa = seg(t, 18750, 18950) * (1 - seg(t, 20200, 20350));
+  $("qp").style.opacity = qa; $("qp").style.transform = `translateY(${(1 - seg(t, 18750, 18950)) * -10}px)`;
+  const hoverRow = t > 19500 ? "rowPersonal" : "rowWork";
+  ["rowWork", "rowPersonal"].forEach((r) => ($(r).style.background = r === hoverRow ? "#04395e" : "transparent"));
+
+  // second chat turn: typing, send, reply
+  const ty = seg(t, 8300, 9700);
+  const nChars = t < 8300 ? 0 : t < 9900 ? Math.floor(ty * TYPED.length) : 0;
+  const caretOn = t > 8000 && t < 9900 ? (Math.floor(t / 450) % 2 === 0) : false;
+  $("typed").innerHTML = TYPED.slice(0, nChars) + (caretOn ? '<span id="caret"></span>' : "");
+  const m2 = seg(t, 9950, 10250); $("m2").style.opacity = m2; $("m2").style.transform = `translateY(${(1 - m2) * 10}px)`;
+  const m3 = seg(t, 10300, 10600); $("m3").style.opacity = m3;
+  const replied = t >= 12000;
+  $("dotsTyping").style.display = replied ? "none" : "inline";
+  $("m3text").style.display = replied ? "inline" : "none";
+  if (!replied) [...$("dotsTyping").children].forEach((d, i) => { d.style.opacity = 0.35 + 0.65 * Math.abs(Math.sin(t / 220 - i * 0.7)); });
+  $("m4").style.opacity = seg(t, 12400, 12700);
+  $("m5").style.opacity = seg(t, 13500, 13800);
+
+  // end card
+  const e = Math.min(seg(t, 24300, 25000), 1 - seg(t, T - 700, T - 450));
+  $("end").style.opacity = e;
+
+  // cursor + ripples
+  let rip = 0, rk = 0;
+  CLICKS.forEach((c) => { if (t >= c && t < c + 500) { rk = seg(t, c, c + 500); rip = 1 - rk; } });
+  $("ripple").style.opacity = rip; $("ripple").style.left = cx + "px"; $("ripple").style.top = cy + "px"; $("ripple").style.transform = `scale(${0.4 + rk * 1.1})`;
+  const pressed = CLICKS.some((c) => t >= c && t < c + 140);
+  const curA = t < 8000 ? 1 : t < 14600 ? 1 - seg(t, 8000, 8500) : t < 23400 ? seg(t, 14600, 14900) : 1 - seg(t, 23400, 23900);
+  $("cursor").style.opacity = curA * (1 - e);
+  $("cursor").style.transform = `translate(${cx - 2}px, ${cy - 1}px) scale(${pressed ? 0.88 : 1})`;
+}
+
+function fit() {
+  const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+  $("stage").style.transform = `scale(${s})`;
+}
+window.addEventListener("resize", fit); fit();
+layout();
+
+const params = new URLSearchParams(location.search);
+if (params.has("t")) { render(Number(params.get("t"))); }
+else {
+  let start = performance.now();
+  const loop = (now) => { render(now - start); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

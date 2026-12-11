@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Usage Gauge Bar — your Claude Code limits in the VS Code status bar</title>
+<meta name="description" content="A free, open-source VS Code extension that shows your Claude Code plan limits (5-hour session and weekly) in the status bar, without typing /usage. Works in VS Code, Cursor and VSCodium. Unofficial.">
+<link rel="icon" href="assets/icon.png">
+<link rel="canonical" href="https://tolgakurtulus.github.io/claude-usage-gauge-bar/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Claude Usage Gauge Bar">
+<meta property="og:description" content="Your Claude Code limits, always in sight: 5-hour and weekly usage in the VS Code status bar. Free and open source.">
+<meta property="og:url" content="https://tolgakurtulus.github.io/claude-usage-gauge-bar/">
+<meta property="og:image" content="https://tolgakurtulus.github.io/claude-usage-gauge-bar/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root{--t:#cc785c;--tl:#e8896a;--cream:#f0eee6;--bg:#120d0b;--card:#1c1613;--line:#33271f;--muted:#b9a79d;--mono:"SF Mono",Menlo,Consolas,monospace;
+        --ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  *{box-sizing:border-box} html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(1100px 600px at 50% -80px,#3a2118 0%,var(--bg) 62%);color:var(--cream);font-family:var(--ui);line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:var(--tl)} a:hover{color:#fff}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+  header{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;color:var(--cream);text-decoration:none}
+  .brand img{width:34px;height:34px;border-radius:9px}
+  nav a{margin-left:22px;color:var(--muted);text-decoration:none;font-size:15px} nav a:hover{color:#fff}
+  .hero{text-align:center;padding:48px 0 28px}
+  .hero h1{font-size:clamp(34px,6vw,60px);line-height:1.08;letter-spacing:-1.5px;margin:0 0 18px}
+  .hero h1{text-wrap:balance} .hero h1 em{font-style:normal;color:var(--tl)}
+  .card code{overflow-wrap:anywhere}
+  .hero p.lead{max-width:680px;margin:0 auto 28px;font-size:clamp(17px,2.2vw,20px);color:#dccbc0}
+  .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-block;padding:13px 24px;border-radius:11px;font-weight:650;text-decoration:none;font-size:16px;border:1px solid transparent}
+  .btn.p{background:var(--t);color:#fff} .btn.p:hover{background:var(--tl);color:#fff}
+  .btn.s{background:transparent;border-color:#5a4338;color:var(--cream)} .btn.s:hover{border-color:var(--tl);color:#fff}
+  .meta{margin-top:16px;color:var(--muted);font-size:14px}
+  .demo{margin:36px auto 10px;max-width:960px;border-radius:16px;overflow:hidden;border:1px solid #4a372d;box-shadow:0 30px 80px rgba(0,0,0,.55);background:#000}
+  .demo video{display:block;width:100%;height:auto}
+  .cap{text-align:center;color:#8f786d;font-size:13px;margin:10px 0 0}
+  section{padding:56px 0} h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.6px;margin:0 0 10px} .sub{color:var(--muted);margin:0 0 28px;max-width:640px}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .card h3{margin:0 0 8px;font-size:18px} .card p{margin:0;color:#cdbcb1;font-size:15px}
+  .ico{width:40px;height:40px;border-radius:11px;background:#2a1d17;display:grid;place-items:center;margin-bottom:14px;font-size:20px}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .chips span{border:1px solid var(--line);background:#17110f;border-radius:999px;padding:7px 14px;font-size:14px;color:#d8c7bc}
+  .steps{counter-reset:s;display:grid;gap:14px}
+  .step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .step:before{counter-increment:s;content:counter(s);width:36px;height:36px;border-radius:10px;background:var(--t);color:#fff;font-weight:700;display:grid;place-items:center}
+  .step h3{margin:2px 0 4px;font-size:17px} .step p{margin:0;color:#cdbcb1;font-size:15px}
+  code,pre{font-family:var(--mono)}
+  .step>div{min-width:0}
+  html,body{overflow-x:hidden}
+  .code{background:#0d0907;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;color:#f0e2da;overflow:auto;margin-top:10px;white-space:pre}
+  .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .flow .card b{color:var(--tl)}
+  .promptbox{position:relative;background:#0d0907;border:1px solid #4a372d;border-radius:14px}
+  .promptbox pre{margin:0;padding:58px 22px 22px;max-height:360px;overflow:auto;white-space:pre-wrap;font-size:13px;line-height:1.55;color:#eadbd1}
+  .copy{position:absolute;top:12px;right:12px;background:var(--t);color:#fff;border:0;border-radius:9px;padding:8px 14px;font-weight:650;font-size:14px;cursor:pointer}
+  .copy:hover{background:var(--tl)}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:12px}
+  summary{cursor:pointer;font-weight:650;font-size:17px} details p{margin:10px 0 0;color:#cdbcb1}
+  footer{border-top:1px solid var(--line);padding:34px 0 48px;color:var(--muted);font-size:14px;text-align:center}
+  footer .links a{margin:0 10px}
+  .note{max-width:760px;margin:16px auto 0;color:#8f786d;font-size:13px}
+  @media(max-width:820px){.grid,.flow{grid-template-columns:minmax(0,1fr)} nav{display:none} .step{grid-template-columns:36px minmax(0,1fr);gap:12px;padding:16px} .promptbox pre{font-size:12px} .code{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#"><img src="assets/icon.png" alt="">Claude Usage Gauge Bar</a>
+    <nav><a href="#features">Features</a><a href="#install">Install</a><a href="#security">Security</a><a href="#faq">FAQ</a><a href="https://github.com/tolgakurtulus/claude-usage-gauge-bar">GitHub</a></nav>
+  </header>
+
+  <div class="hero">
+    <h1>Your Claude Code limits, <em>always in sight</em></h1>
+    <p class="lead">A VS Code extension that shows your 5-hour session and weekly Claude Code limits in the status bar. You don't have to type <code>/usage</code>, and a long session won't catch you by surprise.</p>
+    <div class="cta">
+      <a class="btn p" href="https://marketplace.visualstudio.com/items?itemName=tolgakurtulus.claude-usage-gauge-bar">Install from the Marketplace</a>
+      <a class="btn s" href="https://open-vsx.org/extension/tolgakurtulus/claude-usage-gauge-bar">Open VSX (Cursor, VSCodium)</a>
+      <a class="btn s" href="https://github.com/tolgakurtulus/claude-usage-gauge-bar">View on GitHub</a>
+    </div>
+    <div class="meta">Free and open source (Apache-2.0) · macOS, Linux and Windows · VS Code, Cursor, VSCodium</div>
+    <div class="demo"><video autoplay loop muted playsinline preload="auto" poster="assets/poster.jpg"><source src="demo/demo.mp4" type="video/mp4"><img src="demo/demo.gif" alt="Animated demo of the usage gauge in the VS Code status bar"></video></div>
+    <p class="cap">Illustrative recreation of the interface. The numbers are made up.</p>
+  </div>
+
+  <section id="features">
+    <h2>One glance instead of /usage</h2>
+    <p class="sub">The same numbers Claude Code shows for <code>/usage</code>, kept up to date in the corner of your editor.</p>
+    <div class="grid">
+      <div class="card"><div class="ico">⏱</div><h3>Always visible</h3><p><code>5h 42% · 7d 18%</code> sits in the status bar: your current 5-hour session and your weekly limit.</p></div>
+      <div class="card"><div class="ico">🔍</div><h3>Every limit on hover</h3><p>Hover to see every limit window (all models, Opus, Sonnet…) with a meter and the exact time it resets.</p></div>
+      <div class="card"><div class="ico">🚦</div><h3>Warns you in time</h3><p>The item turns <strong>yellow at 70%</strong> and <strong>red at 90%</strong>, based on the highest window. You can change both thresholds.</p></div>
+      <div class="card"><div class="ico">↻</div><h3>Stays fresh, quietly</h3><p>Refreshes every 3 minutes and when you come back to the editor. Click it to refresh right away.</p></div>
+      <div class="card"><div class="ico">⇄</div><h3>Follows your account</h3><p>It reads <code>CLAUDE_CONFIG_DIR</code> from the Claude Code extension's settings, so it switches along with <a href="https://tolgakurtulus.github.io/multiseat-for-claude-code/">Multiseat for Claude Code</a>.</p></div>
+      <div class="card"><div class="ico">🔐</div><h3>Honest about your login</h3><p>It reads Claude Code's token only to ask Anthropic for your usage, and never stores, logs or refreshes it. <a href="#security">Exactly what it touches</a>.</p></div>
+    </div>
+    <div class="chips"><span>No telemetry</span><span>No runtime dependencies</span><span>Configurable thresholds</span><span>English and Turkish</span><span>Workspace settings can't redirect it</span><span>About 20 KB</span></div>
+  </section>
+
+  <section id="install">
+    <h2>Install in a minute</h2>
+    <p class="sub">You need Claude Code signed in with a Claude subscription (Pro, Max, Team or Enterprise).</p>
+    <div class="steps">
+      <div class="step"><div><h3>Install the extension</h3><p>Search <strong>Claude Usage Gauge Bar</strong> in the VS Code Extensions view, or open the quick-open box (<code>Cmd/Ctrl+P</code>) and run:</p><div class="code">ext install tolgakurtulus.claude-usage-gauge-bar</div><p style="margin-top:10px">In <strong>Cursor</strong> or <strong>VSCodium</strong>, search the same name in the Extensions view; it comes from <a href="https://open-vsx.org/extension/tolgakurtulus/claude-usage-gauge-bar">Open VSX</a>.</p></div></div>
+      <div class="step"><div><h3>Make sure Claude Code is signed in</h3><p>If you haven't signed in yet, run <code>/login</code> in Claude Code with your Claude subscription. Logins with an API key, Bedrock or Vertex have no plan limits to show.</p></div></div>
+      <div class="step"><div><h3>Look at the status bar</h3><p>Your limits appear at the bottom right. Hover for the details, click to refresh. On macOS, the system may ask once whether the extension may read Claude Code's Keychain entry.</p></div></div>
+    </div>
+  </section>
+
+  <section id="security">
+    <h2>What it touches, exactly</h2>
+    <p class="sub">To read your usage it needs your Claude Code login. Here is everything it does with it. The full policy is in <a href="https://github.com/tolgakurtulus/claude-usage-gauge-bar/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+    <div class="flow">
+      <div class="card"><h3><b>1.</b> Reads one secret</h3><p>On each refresh it reads Claude Code's stored login, read-only. On macOS that is the Keychain entry <code>Claude Code-credentials</code>; on Linux and Windows it is <code>.credentials.json</code>. Only the access token and its expiry are used.</p></div>
+      <div class="card"><h3><b>2.</b> Sends it to one place</h3><p>The token goes only to <code>api.anthropic.com/api/oauth/usage</code> over HTTPS, the endpoint Claude Code itself uses for <code>/usage</code>. Settings can't change the host or the path.</p></div>
+      <div class="card"><h3><b>3.</b> Keeps nothing</h3><p>The token stays in memory for that one request. It is never written, logged, cached or refreshed, so the extension can't sign Claude Code out. No telemetry.</p></div>
+    </div>
+  </section>
+
+  <section id="prompt">
+    <h2>Or let Claude Code install it for you</h2>
+    <p class="sub">Paste this prompt into Claude Code. It has to ask before it installs anything. Read it first: it is plain text.</p>
+    <div class="promptbox"><button class="copy" id="copy" type="button">Copy prompt</button><pre id="promptText">Install the VS Code extension &quot;Claude Usage Gauge Bar&quot; for me. It shows my Claude Code plan limits in the status bar.
+- Extension id: tolgakurtulus.claude-usage-gauge-bar
+- Source: https://github.com/tolgakurtulus/claude-usage-gauge-bar
+
+Ground rules:
+- Never read, print, copy or edit credential files or the keychain (for example ~/.claude/.credentials.json, ~/.claude.json, anything named *credentials*, *token* or *secret*).
+- Do not use sudo. Do not change any settings.
+- Do not reload or close my editor; tell me when I should.
+
+Steps:
+1. Check which editor command exists: code, code-insiders, codium or cursor (for example `command -v code`). If none is found, tell me to run &quot;Shell Command: Install &#x27;code&#x27; command in PATH&quot; from the Command Palette, then stop.
+2. Ask me to confirm, then install: `code --install-extension tolgakurtulus.claude-usage-gauge-bar` (use the editor command you found).
+3. Tell me: the gauge appears at the bottom right of the status bar. It needs Claude Code signed in with a Claude subscription (Pro, Max, Team or Enterprise). On macOS I may be asked once to allow access to the &quot;Claude Code-credentials&quot; Keychain entry. If it shows &quot;Claude: ?&quot;, hovering over it explains why.</pre></div>
+  </section>
+
+  <section id="faq">
+    <h2>Questions</h2>
+    <details><summary>Is this an official Anthropic tool?</summary><p>No. Claude Usage Gauge Bar is an independent open-source project. It is not affiliated with, endorsed by, or sponsored by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC.</p></details>
+    <details><summary>Does it touch my login?</summary><p>It reads it, and nothing more. On each refresh it reads Claude Code's access token and sends it only to Anthropic's usage endpoint. It never writes, logs, caches or refreshes it. If the token has expired it waits for Claude Code to refresh it, so it can't sign you out. See <a href="#security">What it touches</a>.</p></details>
+    <details><summary>Which plans does it work with?</summary><p>Claude subscriptions: Pro, Max, Team and Enterprise. Logins with an API key, Bedrock or Vertex have no plan limits, so there is nothing to show.</p></details>
+    <details><summary>The status bar says "Claude: ?". What now?</summary><p>Hover over it to see the reason. Usually Claude Code isn't signed in, or its token has expired: send any message in Claude Code and the gauge recovers on the next refresh. The usage endpoint isn't a documented public API, so a Claude Code update may change it. If you see "unexpected response", please <a href="https://github.com/tolgakurtulus/claude-usage-gauge-bar/issues">open an issue</a>.</p></details>
+    <details><summary>Which editors and systems does it support?</summary><p>VS Code, Cursor and VSCodium on macOS, Linux and Windows. It always runs on your own machine and reads the Claude Code login stored there.</p></details>
+    <details><summary>Is it free?</summary><p>Yes, free and open source under the Apache-2.0 license. If it saves you time you can optionally <a href="https://buymeacoffee.com/tolgakurtus">buy me a coffee</a>.</p></details>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="links"><a href="https://github.com/tolgakurtulus/claude-usage-gauge-bar">GitHub</a><a href="https://github.com/tolgakurtulus/claude-usage-gauge-bar/issues">Report an issue</a><a href="https://marketplace.visualstudio.com/items?itemName=tolgakurtulus.claude-usage-gauge-bar">Marketplace</a><a href="https://open-vsx.org/extension/tolgakurtulus/claude-usage-gauge-bar">Open VSX</a><a href="https://buymeacoffee.com/tolgakurtus">Buy me a coffee</a></div>
+    <p>Created and maintained by <a href="https://tolgakurtulus.github.io/Portfolio/">Tolga Kurtuluş</a>. Also by me: <a href="https://tolgakurtulus.github.io/multiseat-for-claude-code/">Multiseat for Claude Code</a>.</p>
+    <p class="note">Claude Usage Gauge Bar is unofficial and not affiliated with, endorsed by, or sponsored by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC.</p>
+  </div>
+</footer>
+
+<script>
+  document.getElementById("copy").addEventListener("click", async function () {
+    const btn = this;
+    try { await navigator.clipboard.writeText(document.getElementById("promptText").textContent); btn.textContent = "Copied!"; }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(document.getElementById("promptText")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Press Cmd/Ctrl+C"; }
+    setTimeout(function () { btn.textContent = "Copy prompt"; }, 2200);
+  });
+</script>
+</body>
+</html>
