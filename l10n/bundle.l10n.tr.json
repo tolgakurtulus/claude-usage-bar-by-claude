@@ -10,7 +10,7 @@
   "No Claude.ai login found. Usage limits are only available when Claude Code is signed in with a Claude subscription.": "Claude.ai girişi bulunamadı. Kullanım limitleri yalnızca Claude Code bir Claude aboneliğiyle giriş yaptığında görülebilir.",
   "Claude Code's login token has expired. Use Claude Code once and it will refresh it.": "Claude Code oturum anahtarının süresi dolmuş. Claude Code'u bir kez kullanınca yenilenir.",
   "The login token was rejected (401). Use Claude Code once and it will refresh it.": "Oturum anahtarı reddedildi (401). Claude Code'u bir kez kullanınca yenilenir.",
-  "Too many requests (429). Retrying in a few minutes.": "Çok fazla istek (429). Birkaç dakika sonra tekrar denenecek.",
+  "The usage service is limiting requests (429).": "Kullanım servisi istekleri sınırlıyor (429).",
   "The usage service answered with status {0}.": "Kullanım servisi {0} durum koduyla yanıt verdi.",
   "The usage service returned an unexpected response. Claude Code may have changed it.": "Kullanım servisi beklenmeyen bir yanıt döndü. Claude Code bu servisi değiştirmiş olabilir.",
   "The usage service did not answer in time.": "Kullanım servisi zamanında yanıt vermedi.",
@@ -26,5 +26,8 @@
   "{0}% used": "%{0} kullanıldı",
   "Resets {0}": "Sıfırlanma: {0}",
   "Updated {0} · Click to refresh": "Güncellendi: {0} · Yenilemek için tıklayın",
-  "Click to retry.": "Yeniden denemek için tıklayın."
+  "Click to retry.": "Yeniden denemek için tıklayın.",
+  "Updated {0} · Next attempt at {1}": "Güncellendi: {0} · Sonraki deneme: {1}",
+  "Next attempt at {0}.": "Sonraki deneme: {0}.",
+  "Claude usage is rate limited. Next attempt at {0}.": "Claude kullanım sorgusu sınırlandı. Sonraki deneme: {0}."
 }

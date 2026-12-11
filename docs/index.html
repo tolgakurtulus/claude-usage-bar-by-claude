@@ -116,7 +116,7 @@
     <div class="flow">
       <div class="card"><h3><b>1.</b> Reads one secret</h3><p>On each refresh it reads Claude Code's stored login, read-only. On macOS that is the Keychain entry <code>Claude Code-credentials</code>; on Linux and Windows it is <code>.credentials.json</code>. Only the access token and its expiry are used.</p></div>
       <div class="card"><h3><b>2.</b> Sends it to one place</h3><p>The token goes only to <code>api.anthropic.com/api/oauth/usage</code> over HTTPS, the endpoint Claude Code itself uses for <code>/usage</code>. Settings can't change the host or the path.</p></div>
-      <div class="card"><h3><b>3.</b> Keeps nothing</h3><p>The token stays in memory for that one request. It is never written, logged, cached or refreshed, so the extension can't sign Claude Code out. No telemetry.</p></div>
+      <div class="card"><h3><b>3.</b> Never stores the token</h3><p>The token stays in memory for that one request. It is never written, logged, cached or refreshed, so the extension can't sign Claude Code out. Only the percentages and reset times are saved, so your VS Code windows can share one request. No telemetry.</p></div>
     </div>
   </section>
 

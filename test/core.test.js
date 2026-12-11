@@ -98,3 +98,77 @@ test('splitDuration and meter', () => {
   assert.equal(core.meter(42), '████░░░░░░');
   assert.equal(core.meter(250), '██████████');
 });
+
+test('parseRetryAfter: seconds, HTTP date, garbage', () => {
+  const now = Date.parse('2026-12-11T10:00:00Z');
+  assert.equal(core.parseRetryAfter('120', now), 120000);
+  assert.equal(core.parseRetryAfter([' 30 '], now), 30000);
+  assert.equal(core.parseRetryAfter('Fri, 11 Dec 2026 10:05:00 GMT', now), 300000);
+  assert.equal(core.parseRetryAfter('Fri, 11 Dec 2026 09:00:00 GMT', now), 0);
+  assert.equal(core.parseRetryAfter(undefined, now), null);
+  assert.equal(core.parseRetryAfter('soon', now), null);
+  assert.equal(core.parseRetryAfter('-5', now), null);
+});
+
+test('cooldownMs: honors Retry-After within bounds, else backs off', () => {
+  const min = 60 * 1000;
+  assert.equal(core.cooldownMs(5000, 1), min);
+  assert.equal(core.cooldownMs(0, 1), min);
+  assert.equal(core.cooldownMs(15 * min, 1), 15 * min);
+  assert.equal(core.cooldownMs(48 * 60 * min, 1), 6 * 60 * min);
+  assert.equal(core.cooldownMs(null, 1), 10 * min);
+  assert.equal(core.cooldownMs(null, 2), 20 * min);
+  assert.equal(core.cooldownMs(null, 3), 40 * min);
+  assert.equal(core.cooldownMs(null, 4), 60 * min);
+  assert.equal(core.cooldownMs(null, 500), 60 * min);
+  assert.equal(core.cooldownMs(undefined, undefined), 10 * min);
+});
+
+test('nextAction: cooldown wins, even for a manual click', () => {
+  const now = 1_000_000;
+  const interval = 180000;
+  assert.equal(core.nextAction({ now, cooldownUntil: now + 1, intervalMs: interval, manual: true }), 'cooldown');
+  assert.equal(core.nextAction({ now, cooldownUntil: now, intervalMs: interval }), 'fetch');
+});
+
+test('nextAction: shares recent attempts, manual click only debounced', () => {
+  const now = 1_000_000;
+  const interval = 180000;
+  assert.equal(core.nextAction({ now, intervalMs: interval }), 'fetch');
+  assert.equal(core.nextAction({ now, attemptedAt: now - 60000, intervalMs: interval }), 'cached');
+  assert.equal(core.nextAction({ now, attemptedAt: now - 170000, intervalMs: interval }), 'fetch');
+  assert.equal(core.nextAction({ now, attemptedAt: now - 60000, intervalMs: interval, manual: true }), 'fetch');
+  assert.equal(core.nextAction({ now, attemptedAt: now - 5000, intervalMs: interval, manual: true }), 'cached');
+  // Clock moved backwards: don't trust the stored time.
+  assert.equal(core.nextAction({ now, attemptedAt: now + 60000, intervalMs: interval }), 'fetch');
+});
+
+test('isAuthError', () => {
+  assert.equal(core.isAuthError('unauthorized'), true);
+  assert.equal(core.isAuthError('expired'), true);
+  assert.equal(core.isAuthError('rate-limited'), false);
+  assert.equal(core.isAuthError('timeout'), false);
+});
+
+test('cooldownMs: a short Retry-After cannot stop the backoff from growing', () => {
+  const min = 60 * 1000;
+  assert.equal(core.cooldownMs(min, 1), min);
+  assert.equal(core.cooldownMs(min, 2), 20 * min);
+  assert.equal(core.cooldownMs(90 * min, 2), 90 * min);
+});
+
+test('slimUsage keeps only utilization and reset time of known windows', () => {
+  const slim = core.slimUsage({
+    five_hour: { utilization: 42, resets_at: '2026-12-10T09:00:00Z', secret_field: 'x' },
+    seven_day: { utilization: 18, resets_at: 5 },
+    seven_day_opus: null,
+    extra_usage: { is_enabled: true, monthly_limit: 100 },
+    account: { email: 'someone@example.com' }
+  });
+  assert.deepEqual(slim, {
+    five_hour: { utilization: 42, resets_at: '2026-12-10T09:00:00Z' },
+    seven_day: { utilization: 18, resets_at: null }
+  });
+  assert.deepEqual(core.usageWindows(slim).map((w) => w.key), ['five_hour', 'seven_day']);
+  assert.deepEqual(core.slimUsage(null), {});
+});

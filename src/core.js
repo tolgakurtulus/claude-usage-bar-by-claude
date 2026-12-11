@@ -115,6 +115,18 @@ function usageWindows(data) {
   return out;
 }
 
+/** Only what we display (utilization and reset time per known window), for storing on disk. */
+function slimUsage(data) {
+  const out = {};
+  if (!data || typeof data !== 'object') return out;
+  for (const key of WINDOW_KEYS) {
+    const w = data[key];
+    if (!w || typeof w.utilization !== 'number' || !Number.isFinite(w.utilization)) continue;
+    out[key] = { utilization: w.utilization, resets_at: typeof w.resets_at === 'string' ? w.resets_at : null };
+  }
+  return out;
+}
+
 function windowPercent(windows, key) {
   const w = windows.find((x) => x.key === key);
   return w ? w.percent : null;
@@ -132,6 +144,60 @@ function level(percents, warnAt, errorAt) {
 function splitDuration(ms) {
   const total = Math.max(0, Math.round(ms / 60000));
   return { days: Math.floor(total / 1440), hours: Math.floor((total % 1440) / 60), minutes: total % 60, totalMinutes: total };
+}
+
+// Rate-limit handling. The usage endpoint is rate limited per login; that budget is shared by
+// every VS Code window running this extension and likely with Claude Code's own /usage.
+const MIN_COOLDOWN_MS = 60 * 1000;
+const DEFAULT_COOLDOWN_MS = 10 * 60 * 1000;
+const MAX_BACKOFF_MS = 60 * 60 * 1000;
+const MAX_RETRY_AFTER_MS = 6 * 60 * 60 * 1000;
+const MANUAL_MIN_AGE_MS = 15 * 1000;
+
+const AUTH_ERRORS = new Set(['keychain', 'credentials-file', 'credentials-format', 'no-login', 'expired', 'unauthorized']);
+
+/** Parses a Retry-After header (delta seconds or HTTP date) into milliseconds, or null. */
+function parseRetryAfter(value, now = Date.now()) {
+  if (Array.isArray(value)) value = value[0];
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const s = value.trim();
+  if (/^\d+$/.test(s)) return Number(s) * 1000;
+  if (!/[a-z]/i.test(s)) return null; // HTTP dates have day/month names; Date.parse('-5') is a year.
+  const at = Date.parse(s);
+  if (Number.isNaN(at)) return null;
+  return Math.max(0, at - now);
+}
+
+/**
+ * How long to wait after a 429 (`strikes` = consecutive 429s, starting at 1). Without
+ * Retry-After it backs off 10, 20, 40, 60, 60… minutes. A first Retry-After is honored
+ * (clamped); from the second 429 in a row the longer of Retry-After and the backoff wins,
+ * so a short Retry-After cannot keep us retrying every minute.
+ */
+function cooldownMs(retryAfterMs, strikes) {
+  const n = Math.max(1, Math.floor(Number(strikes) || 1));
+  const backoff = Math.min(MAX_BACKOFF_MS, DEFAULT_COOLDOWN_MS * 2 ** Math.min(n - 1, 10));
+  if (typeof retryAfterMs !== 'number' || !Number.isFinite(retryAfterMs)) return backoff;
+  const asked = Math.min(MAX_RETRY_AFTER_MS, Math.max(MIN_COOLDOWN_MS, retryAfterMs));
+  return n >= 2 ? Math.max(asked, backoff) : asked;
+}
+
+/**
+ * Whether to call the API now: 'cooldown' (rate limited, don't), 'cached' (the last
+ * attempt, from any window, is recent enough) or 'fetch'. A manual click skips the
+ * interval but never the cooldown.
+ */
+function nextAction({ now = Date.now(), attemptedAt, cooldownUntil, intervalMs, manual = false }) {
+  if (typeof cooldownUntil === 'number' && now < cooldownUntil) return 'cooldown';
+  if (typeof attemptedAt !== 'number') return 'fetch';
+  const age = now - attemptedAt;
+  const minAge = manual ? MANUAL_MIN_AGE_MS : intervalMs * 0.9;
+  return age >= 0 && age < minAge ? 'cached' : 'fetch';
+}
+
+/** Login problems: showing old numbers would hide that the user has to act. */
+function isAuthError(code) {
+  return AUTH_ERRORS.has(code);
 }
 
 function meter(percent, width = 10) {
@@ -153,8 +219,13 @@ module.exports = {
   parseCredentials,
   isExpired,
   usageWindows,
+  slimUsage,
   windowPercent,
   level,
   splitDuration,
-  meter
+  meter,
+  parseRetryAfter,
+  cooldownMs,
+  nextAction,
+  isAuthError
 };
