@@ -30,14 +30,14 @@ let inFlight = false;
 let storageDir;
 let memStore = {};
 
-function windowLabel(key) {
-  switch (key) {
+function windowLabel(w) {
+  if (w.model) return t('Weekly ({0})', w.model);
+  switch (w.key) {
     case 'five_hour': return t('Current session (5 hours)');
     case 'seven_day': return t('Weekly (all models)');
     case 'seven_day_opus': return t('Weekly (Opus)');
     case 'seven_day_sonnet': return t('Weekly (Sonnet)');
-    case 'seven_day_overage_included': return t('Weekly (including extra usage)');
-    default: return key;
+    default: return w.key;
   }
 }
 
@@ -149,8 +149,17 @@ function formatReset(date) {
   else if (d.days > 0) left = t('in {0} d {1} h', d.days, d.hours);
   else if (d.hours > 0) left = t('in {0} h {1} min', d.hours, d.minutes);
   else left = t('in {0} min', d.minutes);
-  const when = date.toLocaleString(vscode.env.language, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  return `${when} (${left})`;
+  // Today: time only. Within the week: weekday and time. Further out: add the date.
+  const time = { hour: 'numeric', minute: '2-digit' };
+  const opts = date.toDateString() === new Date().toDateString() ? time
+    : d.days < 6 ? { weekday: 'short', ...time }
+      : { weekday: 'short', day: 'numeric', month: 'short', ...time };
+  return `${t('Resets {0}', left)} · ${date.toLocaleString(vscode.env.language, opts)}`;
+}
+
+/** Secondary hover text in the theme's muted colour. */
+function muted(text) {
+  return `<span style="color:var(--vscode-descriptionForeground);">${core.escapeHtml(text)}</span>`;
 }
 
 function clock(ms) {
@@ -253,27 +262,33 @@ function render(windows, entry) {
   if (week !== null) parts.push(t('7d {0}%', Math.round(week)));
   item.text = `${stale ? '$(warning)' : '$(pulse)'} ${parts.length ? parts.join(' · ') : t('Claude usage')}`;
 
-  const lvl = core.level(windows.map((w) => w.percent), settings().get('warningThreshold', 70), settings().get('errorThreshold', 90));
+  const warn = settings().get('warningThreshold', 70);
+  const err = settings().get('errorThreshold', 90);
+  const lvl = core.level(windows.map((w) => w.percent), warn, err);
   item.backgroundColor = lvl === 'error'
     ? new vscode.ThemeColor('statusBarItem.errorBackground')
     : lvl === 'warning' ? new vscode.ThemeColor('statusBarItem.warningBackground') : undefined;
 
   const md = new vscode.MarkdownString();
   md.supportThemeIcons = true;
-  md.appendMarkdown(`**${t('Claude usage limits')}**\n\n`);
+  md.supportHtml = true;
+  md.appendMarkdown(`$(pulse) **${t('Claude usage limits')}**\n\n`);
   for (const w of windows) {
-    md.appendMarkdown(`**${windowLabel(w.key)}**: ${t('{0}% used', Math.round(w.percent))}  \n`);
-    md.appendMarkdown(`\`${core.meter(w.percent)}\`  \n`);
-    md.appendMarkdown(w.resetsAt ? `${t('Resets {0}', formatReset(w.resetsAt))}\n\n` : '\n');
+    const pct = Math.round(w.percent);
+    const color = core.LEVEL_COLORS[core.level([w.percent], warn, err)];
+    md.appendMarkdown(`**${core.escapeHtml(windowLabel(w))}** &nbsp; **<span style="color:${color};">${pct}%</span>**  \n`);
+    md.appendMarkdown(`![${pct}%](${core.meterSvg(w.percent, color)})  \n`);
+    md.appendMarkdown(w.resetsAt ? `${muted(formatReset(w.resetsAt))}\n\n` : '\n');
   }
   md.appendMarkdown('---\n\n');
   if (stale) {
+    md.appendMarkdown('$(warning) ');
     md.appendText(errorMessage(entry.error));
     md.appendMarkdown('\n\n');
   }
-  md.appendText(inCooldown(entry)
+  md.appendMarkdown(muted(inCooldown(entry)
     ? t('Updated {0} · Next attempt at {1}', clock(entry.fetchedAt), clock(entry.cooldownUntil))
-    : t('Updated {0} · Click to refresh', clock(entry.fetchedAt)));
+    : t('Updated {0} · Click to refresh', clock(entry.fetchedAt))));
   item.tooltip = md;
 }
 

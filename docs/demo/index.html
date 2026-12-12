@@ -85,7 +85,9 @@
   #hover b { color: #e8e8e8; font-weight: 600; }
   #hover .w { margin-top: 10px; }
   #hover .w:first-of-type { margin-top: 8px; }
-  #hover code { font-family: var(--mono); font-size: 12px; background: #3a3a3a55; padding: 0 3px; border-radius: 3px; color: #d7ba7d; letter-spacing: .5px; }
+  #hover .bar { width: 240px; height: 6px; border-radius: 3px; background: rgba(128,128,128,.25); margin: 4px 0 3px; overflow: hidden; }
+  #hover .bar i { display: block; height: 100%; border-radius: 3px; }
+  #hover .reset { color: #a8a8a8; }
   #hover hr { border: 0; border-top: 1px solid #454545; margin: 10px -12px 7px; }
   #hover .foot { color: #a8a8a8; }
 
@@ -227,18 +229,19 @@ const LOOK = { work: { icon: "briefcase", color: "#3794ff" }, personal: { icon: 
 
 // What the usage endpoint "returns" at each refresh (illustrative numbers, no real data).
 // Same rules as src/extension.js: text shows 5h and 7d, the background follows the highest window
-// (yellow from 70%, red from 90%), the tooltip lists every window with a 10-cell meter.
+// (yellow from 70%, red from 90%), the tooltip lists every window with a coloured bar.
 const SNAP = [
-  { at: -1,    five: 42, week: 18, sonnet: 11, updated: "02:16 PM", fiveReset: "in 2 h 14 min", weekReset: "in 3 d 18 h" },
-  { at: 9800,  five: 58, week: 20, sonnet: 13, updated: "02:49 PM", fiveReset: "in 1 h 41 min", weekReset: "in 3 d 18 h" },
-  { at: 11500, five: 74, week: 22, sonnet: 16, updated: "03:16 PM", fiveReset: "in 1 h 14 min", weekReset: "in 3 d 17 h" },
-  { at: 13200, five: 91, week: 23, sonnet: 18, updated: "03:40 PM", fiveReset: "in 50 min",     weekReset: "in 3 d 17 h" },
-  { at: 15400, five: 91, week: 23, sonnet: 18, updated: "03:43 PM", fiveReset: "in 47 min",     weekReset: "in 3 d 17 h" },
-  { at: 20300, five: 12, week: 35, sonnet: 20, updated: "03:44 PM", fiveReset: "in 4 h 31 min", weekReset: "in 5 d 2 h" },
+  { at: -1,    five: 42, week: 18, fable: 11, updated: "02:16 PM", fiveReset: "in 2 h 14 min", weekReset: "in 3 d 18 h" },
+  { at: 9800,  five: 58, week: 20, fable: 13, updated: "02:49 PM", fiveReset: "in 1 h 41 min", weekReset: "in 3 d 18 h" },
+  { at: 11500, five: 74, week: 22, fable: 16, updated: "03:16 PM", fiveReset: "in 1 h 14 min", weekReset: "in 3 d 17 h" },
+  { at: 13200, five: 91, week: 23, fable: 18, updated: "03:40 PM", fiveReset: "in 50 min",     weekReset: "in 3 d 17 h" },
+  { at: 15400, five: 91, week: 23, fable: 18, updated: "03:43 PM", fiveReset: "in 47 min",     weekReset: "in 3 d 17 h" },
+  { at: 20300, five: 12, week: 35, fable: 20, updated: "03:44 PM", fiveReset: "in 4 h 31 min", weekReset: "in 5 d 2 h" },
 ];
 const SPIN = 500; // how long the spinner shows while a refresh is in flight
-const meter = (p) => { const f = Math.round(p / 10); return "█".repeat(f) + "░".repeat(10 - f); };
-const level = (s) => { const m = Math.max(s.five, s.week, s.sonnet); return m >= 90 ? "error" : m >= 70 ? "warning" : "normal"; };
+const COLORS = { normal: "#3794FF", warning: "#D29922", error: "#F14C4C" };
+const colorOf = (p) => COLORS[p >= 90 ? "error" : p >= 70 ? "warning" : "normal"];
+const level = (s) => { const m = Math.max(s.five, s.week, s.fable); return m >= 90 ? "error" : m >= 70 ? "warning" : "normal"; };
 
 function snapAt(t) {
   let cur = SNAP[0], spinning = false;
@@ -255,11 +258,13 @@ function setHover(s) {
   const key = s.updated + s.five;
   if (key === lastHover) return;
   lastHover = key;
-  const row = (label, p, reset) => `<div class="w"><b>${label}</b>: ${p}% used<br><code>${meter(p)}</code><br>Resets ${reset}</div>`;
+  const row = (label, p, reset) => `<div class="w"><b>${label}</b>&nbsp; <b style="color:${colorOf(p)}">${p}%</b>`
+    + `<div class="bar"><i style="width:${p ? Math.max(6, Math.round(p * 2.4)) : 0}px;background:${colorOf(p)}"></i></div>`
+    + `<div class="reset">Resets ${reset}</div></div>`;
   $("hoverRows").innerHTML =
-    row("Current session (5 hours)", s.five, `Fri, Dec 11, 04:30 PM (${s.fiveReset})`) +
-    row("Weekly (all models)", s.week, `Tue, Dec 15, 09:00 AM (${s.weekReset})`) +
-    row("Weekly (Sonnet)", s.sonnet, `Tue, Dec 15, 09:00 AM (${s.weekReset})`);
+    row("Current session (5 hours)", s.five, `${s.fiveReset} · 4:30 PM`) +
+    row("Weekly (all models)", s.week, `${s.weekReset} · Tue 9:00 AM`) +
+    row("Weekly (Fable)", s.fable, `${s.weekReset} · Tue 9:00 AM`);
   $("hoverFoot").textContent = `Updated ${s.updated} · Click to refresh`;
 }
 

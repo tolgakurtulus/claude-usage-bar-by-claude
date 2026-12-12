@@ -78,6 +78,30 @@ test('usageWindows: keeps known windows in order, clamps, parses dates, skips nu
   assert.equal(core.windowPercent(w, 'seven_day_opus'), null);
 });
 
+test('usageWindows: per-model weekly limits from limits[weekly_scoped], else seven_day_overage_included', () => {
+  const reset = '2026-12-18T15:00:00+00:00';
+  const fable = (extra) => ({ kind: 'weekly_scoped', group: 'weekly', percent: 0, resets_at: reset, scope: { model: { id: null, display_name: 'Fable' } }, ...extra });
+  const w = core.usageWindows({
+    seven_day: { utilization: 13, resets_at: reset },
+    limits: [
+      { kind: 'session', percent: 0, resets_at: reset, scope: null },
+      { kind: 'weekly_all', percent: 13, resets_at: reset, scope: null },
+      fable(),
+      { kind: 'team_weekly', percent: 5, resets_at: reset, scope: { surface: { display_name: 'Chats' } } },
+      fable({ percent: 'bad', scope: { model: { display_name: 'Other' } } }),
+      null
+    ],
+    seven_day_overage_included: { utilization: 12, resets_at: reset }
+  });
+  assert.deepEqual(w.map((x) => [x.key, x.model, x.percent]), [['seven_day', undefined, 13], ['model:Fable', 'Fable', 0]]);
+  assert.equal(w[1].resetsAt.toISOString(), '2026-12-18T15:00:00.000Z');
+
+  const legacy = core.usageWindows({ seven_day_overage_included: { utilization: 40, resets_at: null } });
+  assert.deepEqual(legacy.map((x) => [x.key, x.model, x.percent]), [['seven_day_overage_included', 'Fable', 40]]);
+  const odd = core.usageWindows({ limits: [fable({ scope: { model: { display_name: 'a*_`<>b' } } })] });
+  assert.equal(odd[0].model, 'ab');
+});
+
 test('usageWindows: tolerates garbage', () => {
   assert.deepEqual(core.usageWindows(null), []);
   assert.deepEqual(core.usageWindows('x'), []);
@@ -91,12 +115,26 @@ test('level', () => {
   assert.equal(core.level([], 70, 90), 'normal');
 });
 
-test('splitDuration and meter', () => {
+test('splitDuration', () => {
   assert.deepEqual(core.splitDuration(-5000), { days: 0, hours: 0, minutes: 0, totalMinutes: 0 });
   assert.deepEqual(core.splitDuration((26 * 60 + 5) * 60000), { days: 1, hours: 2, minutes: 5, totalMinutes: 1565 });
-  assert.equal(core.meter(0), '░░░░░░░░░░');
-  assert.equal(core.meter(42), '████░░░░░░');
-  assert.equal(core.meter(250), '██████████');
+});
+
+test('meterSvg: track plus a clamped, rounded fill', () => {
+  const decode = (uri) => {
+    assert.ok(uri.startsWith('data:image/svg+xml;base64,'));
+    assert.doesNotMatch(uri, /[\s()]/);
+    return Buffer.from(uri.split(',')[1], 'base64').toString();
+  };
+  const half = decode(core.meterSvg(50, '#123456', 200, 6));
+  assert.match(half, /<rect width="100" height="6" rx="3" fill="#123456"\/>/);
+  assert.equal((decode(core.meterSvg(0, '#000')).match(/<rect/g) || []).length, 1);
+  assert.match(decode(core.meterSvg(1, '#000', 240, 6)), /<rect width="6" /);
+  assert.match(decode(core.meterSvg(250, '#000', 240, 6)), /<rect width="240" height="6" rx="3" fill="#000"/);
+});
+
+test('escapeHtml', () => {
+  assert.equal(core.escapeHtml('a <b> & "c"'), 'a &lt;b&gt; &amp; &quot;c&quot;');
 });
 
 test('parseRetryAfter: seconds, HTTP date, garbage', () => {
@@ -171,4 +209,10 @@ test('slimUsage keeps only utilization and reset time of known windows', () => {
   });
   assert.deepEqual(core.usageWindows(slim).map((w) => w.key), ['five_hour', 'seven_day']);
   assert.deepEqual(core.slimUsage(null), {});
+
+  const withModel = core.slimUsage({
+    limits: [{ kind: 'weekly_scoped', percent: 9, resets_at: 'r', is_active: false, scope: { model: { id: 'x', display_name: 'Fable' } } }]
+  });
+  assert.deepEqual(withModel, { limits: [{ kind: 'weekly_scoped', percent: 9, resets_at: 'r', scope: { model: { display_name: 'Fable' } } }] });
+  assert.deepEqual(core.usageWindows(withModel).map((w) => w.key), ['model:Fable']);
 });

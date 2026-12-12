@@ -3,7 +3,7 @@
   "Weekly (all models)": "Haftalık (tüm modeller)",
   "Weekly (Opus)": "Haftalık (Opus)",
   "Weekly (Sonnet)": "Haftalık (Sonnet)",
-  "Weekly (including extra usage)": "Haftalık (ek kullanım dahil)",
+  "Weekly ({0})": "Haftalık ({0})",
   "Could not read Claude Code's login from the Keychain ({0}). Sign in to Claude Code first.": "Claude Code girişi Keychain'den okunamadı ({0}). Önce Claude Code'a giriş yapın.",
   "Could not read Claude Code's credentials file. Sign in to Claude Code first.": "Claude Code giriş dosyası okunamadı. Önce Claude Code'a giriş yapın.",
   "Claude Code's stored login is in an unexpected format.": "Claude Code'un kayıtlı girişi beklenmeyen bir biçimde.",

@@ -13,7 +13,7 @@ See your Claude Code plan limits in the VS Code status bar, without typing `/usa
 ```
 
 - **5h** is your current 5-hour session limit, **7d** your weekly limit.
-- Hover for every limit window (all models, Opus, Sonnet…) with a meter and the exact reset time.
+- Hover for every limit window (all models, per-model limits such as Fable…) with a meter and the exact reset time.
 - Click to refresh. It also refreshes every 3 minutes and when you come back to VS Code. All open VS Code windows share one request.
 - Turns **yellow at 70%** and **red at 90%** (configurable).
 - English and Turkish, following VS Code's display language.

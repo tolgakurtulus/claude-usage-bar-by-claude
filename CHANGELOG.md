@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- **Shows per-model weekly limits such as Weekly (Fable)**, read from the `limits` list of the usage response, as Claude Code's usage panel does. They were missing from the hover. `seven_day_overage_included`, which Claude Code calls the Fable limit, is now labelled Weekly (Fable) instead of "including extra usage".
+- Redesigned hover: each limit has a thin rounded bar coloured by its own level (blue, yellow from the warning threshold, red from the error threshold) instead of the `█░` text meter, with the percentage in the same colour.
+- Reset times read "Resets in 16 min · 7:10 PM": time left first, then the time (with the weekday or date only when it isn't today). Secondary lines use the theme's muted colour.
+
 ## 0.2.0
 
 - **Renamed to Claude Usage Bar by Claude.** The extension ID is now `tolgakurtulus.claude-usage-bar-by-claude` and settings moved from `claudeUsageGauge.*` to `claudeUsageBar.*`. Your old user settings are copied over on first start.

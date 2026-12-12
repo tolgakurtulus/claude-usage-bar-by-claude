@@ -12,12 +12,12 @@ const USAGE_PATH = '/api/oauth/usage';
 const OAUTH_BETA = 'oauth-2025-04-20';
 
 // Order in which limit windows are listed in the tooltip.
+// Per-model weekly limits (see modelWindows) follow these.
 const WINDOW_KEYS = [
   'five_hour',
   'seven_day',
   'seven_day_opus',
-  'seven_day_sonnet',
-  'seven_day_overage_included'
+  'seven_day_sonnet'
 ];
 
 class UsageError extends Error {
@@ -98,31 +98,70 @@ function clampPercent(n) {
   return Math.max(0, Math.min(100, n));
 }
 
-/** Known limit windows present in the response, as { key, percent, resetsAt }. Percent is 0–100. */
-function usageWindows(data) {
-  if (!data || typeof data !== 'object') return [];
+function validWindow(w) {
+  return Boolean(w) && typeof w.utilization === 'number' && Number.isFinite(w.utilization);
+}
+
+/** A per-model limit's display name ("Fable"), cleaned for the hover, or '' if unusable. */
+function modelName(name) {
+  if (typeof name !== 'string') return '';
+  return name.replace(/[\p{Cc}\p{Cf}*_`[\]<>\\]/gu, '').trim().slice(0, 64);
+}
+
+/**
+ * Per-model weekly limits ("Weekly (Fable)"), as Claude Code's usage panel shows them: entries of
+ * `limits` with kind `weekly_scoped` and a model scope. Falls back to `seven_day_overage_included`,
+ * which Claude Code labels the Fable limit.
+ */
+function modelWindows(data) {
   const out = [];
-  for (const key of WINDOW_KEYS) {
-    const w = data[key];
-    if (!w || typeof w.utilization !== 'number' || !Number.isFinite(w.utilization)) continue;
-    const reset = w.resets_at ? new Date(w.resets_at) : null;
-    out.push({
-      key,
-      percent: clampPercent(w.utilization),
-      resetsAt: reset && !isNaN(reset) ? reset : null
-    });
+  if (Array.isArray(data.limits)) {
+    for (const l of data.limits) {
+      if (!l || l.kind !== 'weekly_scoped' || !l.scope || !l.scope.model) continue;
+      const model = modelName(l.scope.model.display_name);
+      const raw = { utilization: l.percent, resets_at: l.resets_at };
+      if (model && validWindow(raw)) out.push({ key: `model:${model}`, model, raw });
+    }
+  }
+  if (out.length === 0 && validWindow(data.seven_day_overage_included)) {
+    out.push({ key: 'seven_day_overage_included', model: 'Fable', raw: data.seven_day_overage_included });
   }
   return out;
 }
 
-/** Only what we display (utilization and reset time per known window), for storing on disk. */
+function rawWindows(data) {
+  if (!data || typeof data !== 'object') return [];
+  const fixed = WINDOW_KEYS.filter((key) => validWindow(data[key])).map((key) => ({ key, raw: data[key] }));
+  return fixed.concat(modelWindows(data));
+}
+
+/**
+ * Limit windows present in the response, in hover order, as { key, model?, percent, resetsAt }.
+ * Percent is 0–100. `model` is set for per-model weekly limits.
+ */
+function usageWindows(data) {
+  return rawWindows(data).map(({ key, model, raw }) => {
+    const reset = raw.resets_at ? new Date(raw.resets_at) : null;
+    return {
+      key,
+      ...(model ? { model } : {}),
+      percent: clampPercent(raw.utilization),
+      resetsAt: reset && !isNaN(reset) ? reset : null
+    };
+  });
+}
+
+/** Only what we display (utilization and reset time per window, model names), for storing on disk. */
 function slimUsage(data) {
   const out = {};
-  if (!data || typeof data !== 'object') return out;
-  for (const key of WINDOW_KEYS) {
-    const w = data[key];
-    if (!w || typeof w.utilization !== 'number' || !Number.isFinite(w.utilization)) continue;
-    out[key] = { utilization: w.utilization, resets_at: typeof w.resets_at === 'string' ? w.resets_at : null };
+  const slim = (w) => ({ utilization: w.utilization, resets_at: typeof w.resets_at === 'string' ? w.resets_at : null });
+  for (const { key, model, raw } of rawWindows(data)) {
+    if (key.startsWith('model:')) {
+      const { utilization: percent, resets_at } = slim(raw);
+      (out.limits = out.limits || []).push({ kind: 'weekly_scoped', percent, resets_at, scope: { model: { display_name: model } } });
+    } else {
+      out[key] = slim(raw);
+    }
   }
   return out;
 }
@@ -200,9 +239,27 @@ function isAuthError(code) {
   return AUTH_ERRORS.has(code);
 }
 
-function meter(percent, width = 10) {
-  const filled = Math.round((clampPercent(percent) / 100) * width);
-  return '█'.repeat(filled) + '░'.repeat(width - filled);
+// Hover meter colours, readable on light and dark themes (an <img> can't use theme variables).
+const LEVEL_COLORS = { normal: '#3794FF', warning: '#D29922', error: '#F14C4C' };
+
+/**
+ * A thin rounded progress bar as an SVG data URI, for a Markdown image in the hover.
+ * Base64 so the URI has no characters that would end the Markdown link early.
+ */
+function meterSvg(percent, color, width = 240, height = 6) {
+  const r = height / 2;
+  const p = clampPercent(percent);
+  const fill = p > 0 ? Math.max(height, Math.round((p / 100) * width)) : 0;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`
+    + `<rect width="${width}" height="${height}" rx="${r}" fill="#808080" fill-opacity="0.25"/>`
+    + (fill ? `<rect width="${fill}" height="${height}" rx="${r}" fill="${color}"/>` : '')
+    + '</svg>';
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
+}
+
+/** Escapes text placed inside the hover's HTML spans. */
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
 
 module.exports = {
@@ -223,7 +280,9 @@ module.exports = {
   windowPercent,
   level,
   splitDuration,
-  meter,
+  LEVEL_COLORS,
+  meterSvg,
+  escapeHtml,
   parseRetryAfter,
   cooldownMs,
   nextAction,
