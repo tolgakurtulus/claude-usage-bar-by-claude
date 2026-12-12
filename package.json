@@ -2,7 +2,7 @@
   "name": "claude-usage-bar-by-claude",
   "displayName": "Claude Usage Bar by Claude",
   "description": "%description%",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "tolgakurtulus",
   "icon": "images/icon.png",
   "private": true,
